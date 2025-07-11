@@ -183,4 +183,24 @@
 
   });
 
+  // Modern Gallery Swiper initialization
+  if (typeof Swiper !== 'undefined') {
+    new Swiper('.modernGallerySwiper', {
+      slidesPerView: 1,
+      spaceBetween: 32,
+      loop: true,
+      autoplay: {
+        delay: 2500,
+        disableOnInteraction: false,
+      },
+      pagination: {
+        el: '.swiper-pagination',
+        clickable: true,
+      },
+      speed: 900,
+      grabCursor: true,
+      effect: 'slide',
+    });
+  }
+
 })();
