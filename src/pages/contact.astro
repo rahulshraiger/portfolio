@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactClose from '../components/ContactClose.astro';
+import { site } from '../config/site';
+---
+<Base title="Contact" description={`Get in touch with ${site.name}, ${site.title} at ${site.company}.`}>
+  <div class="contact-page">
+    <ContactClose as="h1" />
+    <p class="frame meta contact-where">{site.name}. {site.title}, {site.company}. {site.location}.</p>
+  </div>
+</Base>
+<style>
+  .contact-page { padding-top: clamp(1rem, 4vh, 3rem); }
+  .contact-page :global(.close) { padding-top: 0; }
+  .contact-where { margin-top: 4rem; }
+</style>

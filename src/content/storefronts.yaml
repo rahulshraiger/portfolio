@@ -1,0 +1,149 @@
+# Storefront library
+#
+# One entry per storefront. Fill it in gradually: the layout never needs to change.
+# Aim for a curated 10 to 15. The client types below are a suggested mix, not real
+# assignments, so change them freely as you choose real examples.
+#
+# To turn a placeholder into a real storefront:
+#   1. Put the capture in src/assets/storefronts/ (e.g. storefront-01.png)
+#   2. Set status to original, approved-public or anonymised
+#   3. Add image, alt and captured
+#   4. Set cleared: true once permission is confirmed
+#   5. Only set clientNamed: true (and add client/url) if the client agreed to be named
+#
+# Production shows an entry only when status is not placeholder AND cleared is true.
+#
+# Example of a finished entry:
+# - id: sf-01
+#   label: Lifestyle creator storefront
+#   clientType: creator
+#   work: built
+#   style: editorial
+#   status: approved-public
+#   cleared: true
+#   homepage: true
+#   order: 1
+#   image: ../assets/storefronts/storefront-01.png
+#   full: ../assets/storefronts/storefront-01-full.png
+#   alt: Storefront for a lifestyle creator with featured products and a booking button
+#   captured: Dec 2026
+
+- id: sf-01
+  label: Creator storefront, slot 01
+  clientType: creator
+  work: built
+  status: placeholder
+  homepage: true
+  order: 1
+
+- id: sf-02
+  label: Realtor storefront, slot 02
+  clientType: realtor
+  work: built
+  status: placeholder
+  homepage: true
+  order: 2
+
+- id: sf-03
+  label: Podcaster storefront, slot 03
+  clientType: podcaster
+  work: built
+  status: placeholder
+  homepage: true
+  order: 3
+
+- id: sf-04
+  label: Creator storefront, slot 04
+  clientType: creator
+  work: optimised
+  status: placeholder
+  homepage: true
+  order: 4
+
+- id: sf-05
+  label: Realtor storefront, slot 05
+  clientType: realtor
+  work: built
+  status: placeholder
+  homepage: true
+  order: 5
+
+- id: sf-06
+  label: Influencer storefront, slot 06
+  clientType: influencer
+  work: built
+  status: placeholder
+  homepage: true
+  order: 6
+
+- id: sf-07
+  label: Business storefront, slot 07
+  clientType: business
+  work: built
+  status: placeholder
+  homepage: true
+  order: 7
+
+- id: sf-08
+  label: Creator storefront, slot 08
+  clientType: creator
+  work: built
+  status: placeholder
+  homepage: true
+  order: 8
+
+- id: sf-09
+  label: Realtor storefront, slot 09
+  clientType: realtor
+  work: optimised
+  status: placeholder
+  homepage: true
+  order: 9
+
+- id: sf-10
+  label: Podcaster storefront, slot 10
+  clientType: podcaster
+  work: optimised
+  status: placeholder
+  homepage: true
+  order: 10
+
+- id: sf-11
+  label: Creator storefront, slot 11
+  clientType: creator
+  work: built-and-optimised
+  status: placeholder
+  homepage: false
+  order: 11
+
+- id: sf-12
+  label: Realtor storefront, slot 12
+  clientType: realtor
+  work: built
+  status: placeholder
+  homepage: false
+  order: 12
+
+- id: sf-13
+  label: Influencer storefront, slot 13
+  clientType: influencer
+  work: optimised
+  status: placeholder
+  homepage: false
+  order: 13
+
+- id: sf-14
+  label: Business storefront, slot 14
+  clientType: business
+  work: optimised
+  status: placeholder
+  homepage: false
+  order: 14
+
+- id: sf-15
+  label: Other storefront, slot 15
+  clientType: other
+  work: built
+  status: placeholder
+  homepage: false
+  order: 15

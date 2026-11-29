@@ -1,0 +1,40 @@
+---
+import PreviewNote from '../PreviewNote.astro';
+import { principles, assertApproved } from '../../config/copy';
+import { isPreview } from '../../lib/mode';
+assertApproved('How I work', principles, isPreview);
+---
+<section class="principles frame" aria-labelledby="principles-title">
+  <h2 id="principles-title" class="h2 principles__title">{principles.heading}</h2>
+  <ul role="list" class="principles__list">
+    {principles.items.map((p, i) => (
+      <li class="principle" style={`--n: ${i}`}>
+        <p class="principle__statement">{p.statement}</p>
+        <p class="principle__note">{p.note}</p>
+      </li>
+    ))}
+  </ul>
+  {!principles.approved && <PreviewNote heading="Draft copy" items={['These three principles are written from your brief. Edit them in your own words, then mark them approved.']} />}
+</section>
+
+<style>
+  .principles { padding-block: var(--section); display: grid; gap: clamp(2.5rem, 6vw, 4.5rem); }
+  .principles__list {
+    margin: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap); row-gap: clamp(3rem, 7vw, 5.5rem);
+  }
+  .principle { display: grid; gap: 1rem; }
+  .principle:nth-child(1) { grid-column: 1 / span 7; }
+  .principle:nth-child(2) { grid-column: 6 / span 7; }
+  .principle:nth-child(3) { grid-column: 2 / span 7; }
+  .principle__statement {
+    font-family: var(--serif); font-weight: 360; font-variation-settings: 'opsz' 60;
+    font-size: clamp(1.75rem, 1.1rem + 2.4vw, 3.25rem); line-height: 1.08; letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .principle__note { max-width: 44ch; color: var(--graphite); font-size: var(--fs-ui); }
+  @media (max-width: 48rem) {
+    .principles__list { grid-template-columns: 1fr; }
+    .principle:nth-child(n) { grid-column: 1; }
+  }
+</style>

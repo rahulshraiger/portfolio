@@ -1,0 +1,47 @@
+---
+// One storefront in a phone frame: a real capture, or (preview only) a labelled placeholder.
+import { Picture, getImage } from 'astro:assets';
+import type { Storefront } from '../lib/library';
+import { clientTypeLabels, workLabels } from '../lib/library';
+interface Props { entry: Storefront; sizes?: string }
+const { entry, sizes = '(min-width: 64rem) 18vw, (min-width: 40rem) 30vw, 45vw' } = Astro.props;
+const d = entry.data;
+const real = d.status !== 'placeholder' && d.image;
+const full = real && d.full ? await getImage({ src: d.full, width: 900, format: 'webp' }) : null;
+const typeLine = `${clientTypeLabels[d.clientType]}. ${workLabels[d.work]}${d.style ? `. ${d.style}` : ''}.`;
+const name = d.clientNamed && d.client ? d.client : null;
+---
+<figure class="sf" data-client={d.clientType} data-work={d.work}>
+  <div class="phone">
+    <div class="media media--phone">
+      {real ? (
+        full ? (
+          <button type="button" class="sf__open" data-full={full.src} data-alt={d.alt} aria-label={`View the full page: ${d.alt}`}>
+            <Picture src={d.image!} alt={d.alt!} formats={['avif', 'webp']} sizes={sizes} loading="lazy" />
+          </button>
+        ) : (
+          <Picture src={d.image!} alt={d.alt!} formats={['avif', 'webp']} sizes={sizes} loading="lazy" />
+        )
+      ) : (
+        <div class="ph" data-placeholder role="img" aria-label={`Placeholder awaiting upload: ${d.label}`}>
+          <span class="ph__tag">Awaiting upload</span>
+          <span class="ph__label">{d.label}</span>
+        </div>
+      )}
+    </div>
+  </div>
+  <figcaption class="sf__cap">
+    {name && <span class="sf__name">{name}</span>}
+    <span>{typeLine}</span>
+    {d.status === 'anonymised' && real && <span>Anonymised.</span>}
+    {d.captured && real && <span>Captured {d.captured}.</span>}
+    {name && d.url && real && <a class="text-link" href={d.url}>View live<span class="sr-only">: {name}</span></a>}
+  </figcaption>
+</figure>
+
+<style>
+  .sf__open { all: unset; display: block; width: 100%; height: 100%; cursor: zoom-in; }
+  .sf__open:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+  .sf__cap { margin-top: 0.7rem; display: grid; gap: 0.1rem; font-size: var(--fs-caption); color: var(--graphite); line-height: 1.4; }
+  .sf__name { color: var(--ink); font-weight: 600; }
+</style>

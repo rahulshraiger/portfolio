@@ -1,0 +1,11 @@
+---
+import { isPreview } from '../lib/mode';
+interface Props { heading?: string; items: string[] }
+const { heading = 'Open questions before this can be published', items } = Astro.props;
+---
+{isPreview && items.length > 0 && (
+  <aside class="preview-note" data-preview-only aria-label="Preview note">
+    <strong>{heading}</strong>
+    <ul>{items.map((i) => <li>{i}</li>)}</ul>
+  </aside>
+)}

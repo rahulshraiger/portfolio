@@ -1,0 +1,55 @@
+/* Design tokens: Rahul Kumar portfolio.
+   The site is the calm frame; the work is the colour. */
+:root {
+  /* Colour */
+  --wall: #ecede9;        /* main background, cool off-white */
+  --ink: #1c1f26;         /* text and display type */
+  --graphite: #5a5f69;    /* secondary text, captions */
+  --cobalt: #2b44d6;      /* links and keyboard focus only */
+  --line: rgb(28 31 38 / 0.16);
+  --paper: #f6f6f3;       /* raised surfaces on the wall */
+  --on-tint: #f4f4f1;     /* text on project tints */
+  --on-tint-soft: rgb(244 244 241 / 0.72);
+
+  /* Type families */
+  --sans: 'Amp', 'Archivo Variable', 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Newsreader Variable', 'Newsreader', 'Iowan Old Style', Georgia, serif;
+
+  /* Type scale (rem, base 16px) */
+  --fs-caption: 0.875rem;                                   /* 14 */
+  --fs-small: 0.9375rem;                                    /* 15 */
+  --fs-ui: 1.0625rem;                                       /* 17 */
+  --fs-read: clamp(1.0625rem, 0.98rem + 0.35vw, 1.1875rem); /* 17 to 19 */
+  --fs-lede: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);       /* 22 to 30 */
+  --fs-h3: clamp(1.375rem, 1.2rem + 0.6vw, 1.5rem);         /* 22 to 24 */
+  --fs-h2: clamp(2rem, 1.4rem + 2.2vw, 2.75rem);            /* 32 to 44 */
+  --fs-title: clamp(2.75rem, 1.6rem + 4.6vw, 5.5rem);       /* 44 to 88 */
+  --fs-chapter: clamp(3rem, 1.2rem + 6.4vw, 8rem);          /* chapter titles */
+  --fs-display: clamp(3.25rem, 9vw, 11rem);              /* opening lines */
+
+  /* Width axis: condensed display, normal text */
+  --wdth-display: 72%;
+  --wdth-tight: 62%;
+
+  /* Space and layout */
+  --gutter: clamp(1.25rem, 3.2vw, 3rem);
+  --col-gap: clamp(1rem, 2vw, 2rem);
+  --section: clamp(5rem, 12vw, 11rem);
+  --measure: 64ch;
+  --radius-phone: clamp(1.25rem, 2.4vw, 2rem);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-quick: 180ms;
+  --dur: 420ms;
+  --dur-slow: 900ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-quick: 0ms;
+    --dur: 0ms;
+    --dur-slow: 0ms;
+  }
+}

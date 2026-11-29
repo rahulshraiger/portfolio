@@ -1,0 +1,108 @@
+---
+import Media from '../Media.astro';
+import { categories } from '../../config/site';
+import { getFeatured, displayable } from '../../lib/projects';
+
+const featured = await getFeatured();
+const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
+---
+{featured.length > 0 && (
+  <section class="chapters on-tint" aria-label="Featured work" data-chapters style={`--active-tint: ${featured[0].data.tint}`}>
+    {featured.map((p, i) => {
+      const d = p.data;
+      const role = d.roles[d.roles.length - 1];
+      return (
+        <article class:list={['chapter', i % 2 === 1 && 'chapter--mirror']} data-tint={d.tint} style={`--tint: ${d.tint}`} aria-labelledby={`chapter-${p.id}`}>
+          <div class="chapter__inner frame">
+            <div class="chapter__text">
+              <p class="meta">{d.categories.map(catLabel).join(', ')}. {d.year}.</p>
+              <h2 id={`chapter-${p.id}`} class="chapter__title">{d.title}</h2>
+              <p class="chapter__summary">{d.summary}</p>
+              <p class="meta">{d.roles.length > 1 ? 'Across three roles at ' + d.organisation : `${role.title}, ${d.organisation}`}</p>
+              <a class="chapter__cta" href={`/work/${p.id}/`}>
+                Read the case study<span class="sr-only">: {d.title}</span>
+              </a>
+            </div>
+            {displayable(d.cover) && (
+              <div class="chapter__main drift">
+                <Media asset={d.cover} sizes="(min-width: 64rem) 58vw, 100vw" transitionName={`cover-${p.id}`} />
+              </div>
+            )}
+            {displayable(d.secondary) && (
+              <div class="chapter__side">
+                <Media asset={d.secondary} sizes="(min-width: 64rem) 18vw, 40vw" />
+              </div>
+            )}
+          </div>
+        </article>
+      );
+    })}
+  </section>
+)}
+
+<style>
+  .chapters { background: var(--active-tint); transition: background-color 700ms var(--ease-in-out); }
+  .chapter { background: var(--tint); }
+  :global(.chapters.is-live) .chapter { background: transparent; }
+
+  .chapter__inner {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap);
+    grid-template-rows: auto auto;
+    min-height: 100svh; align-content: center;
+    padding-block: clamp(5rem, 14vh, 9rem);
+  }
+  .chapter__text {
+    grid-column: 1 / span 4; grid-row: 1 / span 2; align-self: start;
+    position: sticky; top: clamp(2rem, 14vh, 7rem);
+    display: grid; gap: 1.1rem; justify-items: start;
+  }
+  .chapter__title {
+    font-weight: 760; font-stretch: 68%; font-size: var(--fs-chapter);
+    line-height: 0.88; letter-spacing: -0.015em; text-wrap: balance;
+  }
+  .chapter__summary { font-family: var(--serif); font-size: var(--fs-read); line-height: 1.55; max-width: 34ch; }
+  .chapter__cta {
+    margin-top: 0.5rem; font-weight: 600; text-decoration: none;
+    border-bottom: 2px solid currentColor; padding-bottom: 0.15rem;
+  }
+  .chapter__cta:hover { border-bottom-width: 3px; }
+  .chapter__main { grid-column: 6 / 12; grid-row: 1 / span 2; align-self: start; }
+  .chapter__side { grid-column: 11 / 13; grid-row: 2; margin-top: 0; position: relative; translate: 0 22%; }
+
+  .chapter--mirror .chapter__text { grid-column: 9 / 13; }
+  .chapter--mirror .chapter__main { grid-column: 2 / 8; }
+  .chapter--mirror .chapter__side { grid-column: 1 / 3; }
+
+  @media (max-width: 64rem) {
+    .chapter__inner { grid-template-columns: repeat(8, minmax(0, 1fr)); min-height: auto; }
+    .chapter__text, .chapter--mirror .chapter__text { grid-column: 1 / -1; grid-row: 1; position: static; margin-bottom: 2.5rem; }
+    .chapter__main, .chapter--mirror .chapter__main { grid-column: 1 / -1; grid-row: 2; }
+    .chapter__side { grid-column: 6 / span 3; grid-row: 3; margin-top: -30%; translate: none; }
+    .chapter--mirror .chapter__side { grid-column: 1 / span 3; }
+  }
+  /* Phones: lead with the work, then the words. */
+  @media (max-width: 40rem) {
+    .chapter__inner { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 2.5rem 3.5rem; }
+    .chapter__main, .chapter--mirror .chapter__main { grid-column: 1 / -1; grid-row: 1; }
+    .chapter__side, .chapter--mirror .chapter__side { grid-column: 3 / span 2; grid-row: 2; margin-top: -42%; }
+    .chapter--mirror .chapter__side { grid-column: 1 / span 2; }
+    .chapter__text, .chapter--mirror .chapter__text { grid-row: 3; margin: 1.75rem 0 0; gap: 0.85rem; }
+    .chapter__title { font-size: clamp(2.6rem, 12vw, 3.5rem); }
+  }
+</style>
+
+<script>
+  const wrap = document.querySelector<HTMLElement>('[data-chapters]');
+  if (wrap && 'IntersectionObserver' in window) {
+    wrap.classList.add('is-live');
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) wrap.style.setProperty('--active-tint', (e.target as HTMLElement).dataset.tint!);
+        }
+      },
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    wrap.querySelectorAll('.chapter').forEach((c) => io.observe(c));
+  }
+</script>

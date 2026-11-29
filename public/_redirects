@@ -1,0 +1,10 @@
+# Old template URLs, kept so existing links don't break.
+/index.html            /                301
+/about.html            /about/          301
+/resume.html           /about/#experience 301
+/services.html         /                301
+/post_gallery.html     /archive/        301
+/portfolio.html        /work/           301
+/portfolio-details.html /work/          301
+/contact.html          /contact/        301
+/starter-page.html     /                301

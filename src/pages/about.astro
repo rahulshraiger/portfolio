@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import PreviewNote from '../components/PreviewNote.astro';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { site } from '../config/site';
+import { aboutIntro, capabilities, assertApproved } from '../config/copy';
+import { experience, education, certifications, experienceNotes } from '../config/experience';
+import { getProjects } from '../lib/projects';
+import { isPreview } from '../lib/mode';
+
+assertApproved('About intro', aboutIntro, isPreview);
+assertApproved('Capabilities', capabilities, isPreview);
+const projects = await getProjects();
+const titleOf = (id: string) => projects.find((p) => p.id === id)?.data.title;
+const hasResume = existsSync(join(process.cwd(), 'public', 'resume.pdf'));
+---
+<Base title="About" description={`About ${site.name}, ${site.title} at ${site.company}.`}>
+  <header class="ab-head frame">
+    <h1 class="ab-title">About</h1>
+    <div class="ab-intro">
+      <p class="meta ab-name">{site.nameLine}</p>
+      {aboutIntro.paragraphs.map((p, i) => <p class:list={[i === 0 ? 'lede' : 'read']}>{p}</p>)}
+      {!aboutIntro.approved && <PreviewNote heading="Draft copy" items={['This introduction is written from your brief. Rewrite it in your own words, then mark it approved.']} />}
+    </div>
+  </header>
+
+  <section class="ab-cap frame" aria-labelledby="cap-title">
+    <h2 id="cap-title" class="h2">What I bring</h2>
+    <ul role="list" class="caps">
+      {capabilities.groups.map((g) => {
+        const proof = g.proof.map((id) => ({ id, title: titleOf(id) })).filter((x) => x.title);
+        if (g.pending && !isPreview) return null;
+        return (
+          <li class="cap" data-preview-only={g.pending ? '' : undefined}>
+            <h3 class="h3">{g.title}</h3>
+            <p class="cap__text">{g.text}</p>
+            {proof.length > 0 && (
+              <p class="meta cap__proof">See {proof.map((x, i) => <>{i > 0 && ', '}<a class="text-link" href={`/work/${x.id}/`}>{x.title}</a></>)}</p>
+            )}
+            {g.pending && isPreview && <p class="meta">{g.pending}</p>}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <section class="ab-exp frame" id="experience" aria-labelledby="exp-title">
+    <h2 id="exp-title" class="h2">Experience</h2>
+    <div>
+      <ol role="list" class="exp">
+        {experience.map((job) => (
+          <li class="job">
+            <p class="job__org">{job.organisation}</p>
+            <ul role="list" class="job__roles">
+              {job.roles.map((r) => <li><span class="job__role">{r.title}</span><span class="meta">{r.period}{r.place ? `. ${r.place}` : ''}</span></li>)}
+            </ul>
+          </li>
+        ))}
+      </ol>
+      <h3 class="h3 edu-title">Education</h3>
+      <ul role="list" class="exp">
+        {education.map((e) => <li class="job"><p class="job__org">{e.title}</p><p class="meta">{e.where}, {e.period}</p></li>)}
+      </ul>
+      <h3 class="h3 edu-title">Certification</h3>
+      <ul role="list" class="exp">{certifications.map((c) => <li class="job"><p class="job__org">{c}</p></li>)}</ul>
+      {hasResume && <p class="ab-resume"><a class="text-link" href="/resume.pdf" download>Download résumé (PDF)</a></p>}
+      {isPreview && <div class="ab-notes"><PreviewNote heading="Experience to confirm" items={[...experienceNotes, ...(hasResume ? [] : ['Add resume.pdf to the public folder to show the download link.'])]} /></div>}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ab-head { padding-block: clamp(3rem, 10vh, 7rem) 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem var(--col-gap); align-items: end; }
+  .ab-title { font-weight: 760; font-stretch: 66%; font-size: clamp(5rem, 18vw, 16rem); line-height: 0.8; letter-spacing: -0.02em; }
+  .ab-intro { display: grid; gap: 1.25rem; }
+  .ab-name { margin-bottom: -0.25rem; }
+  .ab-cap, .ab-exp { padding-top: var(--section); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2rem var(--col-gap); }
+  .caps { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem var(--col-gap); }
+  .cap { display: grid; gap: 0.6rem; align-content: start; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  .cap__text { font-family: var(--serif); font-size: var(--fs-read); line-height: 1.55; }
+  .exp { margin: 0; display: grid; }
+  .job { padding-block: 1.25rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0.5rem var(--col-gap); }
+  .job__org { font-weight: 650; }
+  .job__roles { margin: 0; display: grid; gap: 0.6rem; }
+  .job__roles li { display: grid; }
+  .job__role { font-weight: 500; }
+  .edu-title { margin-top: 3rem; margin-bottom: 0.5rem; }
+  .ab-resume { margin-top: 2rem; font-weight: 600; }
+  .ab-notes { margin-top: 2.5rem; }
+  @media (max-width: 56rem) {
+    .ab-head, .ab-cap, .ab-exp { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 40rem) {
+    .caps, .job { grid-template-columns: 1fr; }
+  }
+</style>

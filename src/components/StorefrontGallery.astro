@@ -1,0 +1,119 @@
+---
+import StorefrontCard from './StorefrontCard.astro';
+import { site } from '../config/site';
+import { getStorefronts, clientTypeLabels, workLabels } from '../lib/library';
+import { isPreview } from '../lib/mode';
+interface Props { heading?: string }
+const { heading = 'Storefronts' } = Astro.props;
+const items = await getStorefronts();
+const clientCounts = Object.entries(clientTypeLabels)
+  .map(([id, label]) => ({ id, label, n: items.filter((i) => i.data.clientType === id).length }))
+  .filter((c) => c.n > 0);
+const workCounts = Object.entries(workLabels)
+  .map(([id, label]) => ({ id, label, n: items.filter((i) => i.data.work === id).length }))
+  .filter((c) => c.n > 0);
+const total = site.storefrontTotal.verified ? `${site.storefrontTotal.label} built and optimised, a curated ${items.length} shown here.` : null;
+---
+{items.length > 0 && (
+  <section class="sfg frame" data-sfg aria-labelledby="sfg-title">
+    <div class="sfg__head">
+      <h2 id="sfg-title" class="h2">{heading}</h2>
+      {total && <p class="meta">{total}</p>}
+      {isPreview && (
+        <p class="meta" data-preview-only>
+          {items.length} slots. Client types and built or optimised labels are a suggested mix for testing filters, not real assignments. Edit src/content/storefronts.yaml.
+        </p>
+      )}
+    </div>
+    <div class="sfg__filters">
+      <div role="group" aria-label="Filter by client type">
+        <button type="button" aria-pressed="true" data-f="client" data-v="all">All clients <span class="n">{items.length}</span></button>
+        {clientCounts.map((c) => <button type="button" aria-pressed="false" data-f="client" data-v={c.id}>{c.label} <span class="n">{c.n}</span></button>)}
+      </div>
+      {workCounts.length > 1 && (
+        <div role="group" aria-label="Filter by type of work">
+          <button type="button" aria-pressed="true" data-f="work" data-v="all">All work</button>
+          {workCounts.map((c) => <button type="button" aria-pressed="false" data-f="work" data-v={c.id}>{c.label}</button>)}
+        </div>
+      )}
+    </div>
+    <p class="sr-only" aria-live="polite" data-status></p>
+    <ul role="list" class="sfg__grid">
+      {items.map((e) => <li class="sfg__item"><StorefrontCard entry={e} /></li>)}
+    </ul>
+    <dialog class="sfg__dialog" aria-label="Full storefront page">
+      <form method="dialog"><button class="sfg__close" type="submit">Close</button></form>
+      <div class="sfg__scroll"><img alt="" /></div>
+    </dialog>
+  </section>
+)}
+
+<style>
+  .sfg { padding-top: clamp(4rem, 9vw, 8rem); }
+  .sfg__head { display: grid; gap: 0.6rem; margin-bottom: 1.75rem; max-width: 52rem; }
+  .sfg__filters { display: grid; gap: 0.6rem; padding-block: 1rem; border-block: 1px solid var(--line); margin-bottom: 2.5rem; }
+  .sfg__filters > div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .sfg__filters button {
+    background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.9rem;
+    cursor: pointer; font-size: var(--fs-small); font-weight: 500;
+  }
+  .sfg__filters button:hover { border-color: var(--ink); }
+  .sfg__filters button[aria-pressed='true'] { background: var(--ink); color: var(--wall); border-color: var(--ink); }
+  .n { opacity: 0.6; margin-left: 0.15rem; font-variant-numeric: tabular-nums; }
+  .sfg__grid { margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.5rem var(--col-gap); align-items: start; }
+  .sfg__item[hidden] { display: none; }
+  .sfg__item:nth-child(5n + 2), .sfg__item:nth-child(5n + 4) { margin-top: 3rem; }
+  @media (max-width: 64rem) {
+    .sfg__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sfg__item:nth-child(n) { margin-top: 0; }
+    .sfg__item:nth-child(3n + 2) { margin-top: 2.5rem; }
+  }
+  @media (max-width: 40rem) {
+    .sfg__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 0.9rem; }
+    .sfg__item:nth-child(n) { margin-top: 0; }
+    .sfg__item:nth-child(even) { margin-top: 2rem; }
+  }
+  .sfg__dialog {
+    width: min(30rem, 94vw); max-height: 92svh; padding: 0; border: 0; border-radius: 1.25rem;
+    background: var(--paper); color: var(--ink);
+  }
+  .sfg__dialog::backdrop { background: rgb(28 31 38 / 0.72); }
+  .sfg__close { position: sticky; top: 0; margin: 0.75rem; float: right; background: var(--ink); color: var(--wall); border: 0; border-radius: 999px; padding: 0.45rem 1rem; cursor: pointer; z-index: 1; }
+  .sfg__scroll { max-height: 92svh; overflow-y: auto; }
+  .sfg__scroll img { width: 100%; height: auto; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-sfg]').forEach((root) => {
+    const items = [...root.querySelectorAll<HTMLElement>('.sfg__item')];
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const state: Record<string, string> = { client: 'all', work: 'all' };
+    const apply = () => {
+      let n = 0;
+      for (const it of items) {
+        const f = it.querySelector<HTMLElement>('.sf')!;
+        const ok = (state.client === 'all' || f.dataset.client === state.client) && (state.work === 'all' || f.dataset.work === state.work);
+        it.hidden = !ok;
+        if (ok) n++;
+      }
+      status.textContent = `Showing ${n} ${n === 1 ? 'storefront' : 'storefronts'}.`;
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-f]').forEach((b) =>
+      b.addEventListener('click', () => {
+        state[b.dataset.f!] = b.dataset.v!;
+        root.querySelectorAll<HTMLButtonElement>(`[data-f="${b.dataset.f}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        apply();
+      }),
+    );
+    const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
+    const img = dialog.querySelector('img')!;
+    root.querySelectorAll<HTMLButtonElement>('[data-full]').forEach((b) =>
+      b.addEventListener('click', () => {
+        img.src = b.dataset.full!;
+        img.alt = b.dataset.alt ?? '';
+        dialog.showModal();
+      }),
+    );
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  });
+</script>

@@ -1,0 +1,198 @@
+---
+import Media from '../Media.astro';
+import StorefrontGallery from '../StorefrontGallery.astro';
+import type { Project } from '../../lib/projects';
+import { displayable } from '../../lib/projects';
+interface Props { blocks: Project['data']['blocks'] }
+const { blocks } = Astro.props;
+let uid = 0;
+---
+{blocks.map((b) => {
+  uid++;
+  switch (b.type) {
+    case 'prose':
+      return (
+        <section class="blk blk-prose frame">
+          <h2 class="h3 blk-head">{b.heading}</h2>
+          <div class="read">{b.paragraphs.map((p) => <p>{p}</p>)}</div>
+        </section>
+      );
+    case 'list':
+      return (
+        <section class="blk blk-list frame">
+          <h2 class="h3 blk-head">{b.heading}</h2>
+          <div>
+            {b.intro && <p class="read">{b.intro}</p>}
+            <ul class="blk-list__items">{b.items.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        </section>
+      );
+    case 'phones': {
+      const items = b.items.filter(displayable);
+      return items.length > 0 && (
+        <section class="blk blk-phones frame">
+          {b.heading && <h2 class="h3 blk-head">{b.heading}</h2>}
+          <ul role="list" class="blk-phones__row">{items.map((a) => <li><Media asset={a} caption sizes="(min-width: 64rem) 22vw, 45vw" /></li>)}</ul>
+        </section>
+      );
+    }
+    case 'wide':
+      return displayable(b.asset) && (
+        <section class="blk blk-wide"><Media asset={b.asset} caption sizes="100vw" /></section>
+      );
+    case 'pair': {
+      const items = b.items.filter(displayable);
+      return items.length > 0 && (
+        <section class="blk blk-pair frame">{items.map((a) => <Media asset={a} caption />)}</section>
+      );
+    }
+    case 'spreads': {
+      const items = b.items.filter(displayable);
+      return items.length > 0 && (
+        <section class="blk blk-spreads frame" data-spreads aria-roledescription="carousel" aria-label={b.heading ?? 'Spreads'}>
+          {b.heading && <h2 class="h3 blk-head">{b.heading}</h2>}
+          <div class="spreads__stage">
+            {items.map((a, i) => (
+              <div class="spreads__slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`} hidden={i !== 0}>
+                <Media asset={a} caption sizes="(min-width: 64rem) 80vw, 100vw" />
+              </div>
+            ))}
+          </div>
+          <div class="spreads__controls">
+            <button type="button" data-prev>Previous spread</button>
+            <span class="meta" data-count aria-live="polite">1 of {items.length}</span>
+            <button type="button" data-next>Next spread</button>
+          </div>
+        </section>
+      );
+    }
+    case 'paths':
+      return (
+        <section class="blk blk-paths frame" data-paths>
+          <h2 class="h3 blk-head">{b.heading}</h2>
+          <div class="paths__tabs" role="tablist" aria-label={b.heading}>
+            {b.paths.map((p, i) => (
+              <button type="button" role="tab" id={`tab-${uid}-${i}`} aria-controls={`panel-${uid}-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{p.name}</button>
+            ))}
+          </div>
+          {b.paths.map((p, i) => (
+            <div class="paths__panel" role="tabpanel" id={`panel-${uid}-${i}`} aria-labelledby={`tab-${uid}-${i}`} hidden={i !== 0} tabindex="0">
+              {p.text && <p class="read">{p.text}</p>}
+              <ul role="list" class="blk-phones__row">{p.items.filter(displayable).map((a) => <li><Media asset={a} caption sizes="(min-width: 64rem) 22vw, 45vw" /></li>)}</ul>
+            </div>
+          ))}
+        </section>
+      );
+    case 'sequence':
+      return (
+        <section class="blk blk-seq frame">
+          <h2 class="h3 blk-head">{b.heading}</h2>
+          <ol class="seq">{b.steps.map((s) => <li><strong>{s.title}</strong>{s.text && <span>{s.text}</span>}</li>)}</ol>
+        </section>
+      );
+    case 'note':
+      return (
+        <section class="blk blk-note frame">
+          <h2 class="h3 blk-head">{b.heading}</h2>
+          <dl class="note">
+            <div><dt>What the team delivered</dt><dd>{b.team}</dd></div>
+            <div><dt>My part</dt><dd>{b.mine}</dd></div>
+          </dl>
+        </section>
+      );
+    case 'storefronts':
+      return <StorefrontGallery heading={b.heading} />;
+    case 'outcome':
+      return (
+        <section class="blk blk-outcome frame">
+          <h2 class="h3 blk-head">{b.heading}</h2>
+          <ul role="list" class="outcome">
+            {b.items.map((o) => (
+              <li><span class="outcome__fig">{o.figure}</span><span>{o.label}</span><span class="meta">Source: {o.source}</span></li>
+            ))}
+          </ul>
+        </section>
+      );
+  }
+})}
+
+<style>
+  .blk { padding-top: clamp(4rem, 9vw, 8rem); }
+  .blk-prose, .blk-list, .blk-seq, .blk-note, .blk-outcome {
+    display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: 1.25rem var(--col-gap);
+  }
+  .blk-head { max-width: 18ch; }
+  .blk-list__items { margin: 1rem 0 0; padding-left: 1.1rem; font-family: var(--serif); font-size: var(--fs-read); line-height: 1.7; }
+  .blk-phones .blk-head, .blk-spreads .blk-head, .blk-paths .blk-head { margin-bottom: 2rem; }
+  .blk-phones__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--col-gap); margin: 0; align-items: start; }
+  .blk-phones__row > li:nth-child(even) { margin-top: 3rem; }
+  .blk-pair { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--col-gap); align-items: end; }
+  .blk-wide { padding-inline: 0; }
+  .spreads__controls { display: flex; gap: 1.25rem; align-items: center; margin-top: 1.25rem; }
+  .spreads__controls button, .paths__tabs button {
+    background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 1rem; cursor: pointer; font-weight: 500;
+  }
+  .paths__tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .paths__tabs button[aria-selected='true'] { background: var(--ink); color: var(--wall); border-color: var(--ink); }
+  .paths__panel .read { margin-bottom: 2rem; }
+  .seq { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 1.25rem; }
+  .seq li { counter-increment: s; display: grid; grid-template-columns: 2.5rem 1fr; gap: 0.25rem 1rem; }
+  .seq li::before { content: counter(s); grid-row: span 2; font-weight: 700; font-stretch: 75%; font-size: 1.75rem; line-height: 1; }
+  .seq span { color: var(--graphite); }
+  .note { display: grid; grid-template-columns: 1fr 1fr; gap: var(--col-gap); margin: 0; }
+  .note dt { font-size: var(--fs-small); color: var(--graphite); margin-bottom: 0.5rem; }
+  .note dd { margin: 0; font-family: var(--serif); font-size: var(--fs-lede); line-height: 1.3; }
+  .outcome { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--col-gap); margin: 0; }
+  .outcome li { display: grid; gap: 0.35rem; }
+  .outcome__fig { font-weight: 760; font-stretch: 70%; font-size: var(--fs-title); line-height: 0.9; }
+  @media (max-width: 48rem) {
+    .blk-prose, .blk-list, .blk-seq, .blk-note, .blk-outcome, .note, .blk-pair { grid-template-columns: 1fr; }
+    .blk-phones__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-spreads]').forEach((root) => {
+    const slides = [...root.querySelectorAll<HTMLElement>('.spreads__slide')];
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    let i = 0;
+    const go = (n: number) => {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, k) => (s.hidden = k !== i));
+      count.textContent = `${i + 1} of ${slides.length}`;
+    };
+    root.querySelector('[data-prev]')?.addEventListener('click', () => go(i - 1));
+    root.querySelector('[data-next]')?.addEventListener('click', () => go(i + 1));
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') go(i - 1);
+      if (e.key === 'ArrowRight') go(i + 1);
+    });
+    let x0: number | null = null;
+    root.addEventListener('pointerdown', (e) => (x0 = e.clientX));
+    root.addEventListener('pointerup', (e) => {
+      if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(i + (e.clientX < x0 ? 1 : -1));
+      x0 = null;
+    });
+  });
+  document.querySelectorAll<HTMLElement>('[data-paths]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (t: HTMLButtonElement, focus = true) => {
+      tabs.forEach((x) => {
+        const on = x === t;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+        document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+      });
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => select(t, false));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') select(tabs[(k + 1) % tabs.length]);
+        if (e.key === 'ArrowLeft') select(tabs[(k - 1 + tabs.length) % tabs.length]);
+        if (e.key === 'Home') select(tabs[0]);
+        if (e.key === 'End') select(tabs[tabs.length - 1]);
+      });
+    });
+  });
+</script>

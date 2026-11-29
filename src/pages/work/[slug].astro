@@ -1,0 +1,112 @@
+---
+import Base from '../../layouts/Base.astro';
+import Media from '../../components/Media.astro';
+import Blocks from '../../components/blocks/Blocks.astro';
+import PreviewNote from '../../components/PreviewNote.astro';
+import { categories } from '../../config/site';
+import { getProjects, displayable, type Project } from '../../lib/projects';
+import { isPreview } from '../../lib/mode';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((p, i) => ({
+    params: { slug: p.id },
+    props: { project: p, next: projects[(i + 1) % projects.length] },
+  }));
+}
+interface Props { project: Project; next: Project }
+const { project, next } = Astro.props;
+const d = project.data;
+const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
+const visibilityText: Record<string, string> = {
+  pending: 'Awaiting permission',
+  public: 'Public work',
+  cleared: 'Shown with permission',
+  anonymised: 'Anonymised',
+};
+const previewItems = [
+  ...d.todo,
+  ...(d.tintProvisional ? ['The background colour is provisional. It will be sampled from the real work once uploaded.'] : []),
+  ...(d.status === 'draft' ? ['Status is draft. Change it to approved when everything above is resolved.'] : []),
+];
+---
+<Base title={d.title} description={d.summary}>
+  <article>
+    <header class="cs-hero on-tint" style={`--tint: ${d.tint}`}>
+      <div class="cs-hero__inner frame">
+        <p class="meta">{d.categories.map(catLabel).join(', ')}. {d.year}.</p>
+        <h1 class="cs-title">{d.title}</h1>
+        <p class="lede cs-summary">{d.summary}</p>
+      </div>
+      {displayable(d.cover) && (
+        <div class="cs-cover frame">
+          <Media asset={d.cover} eager sizes="100vw" transitionName={`cover-${project.id}`} />
+        </div>
+      )}
+    </header>
+
+    {isPreview && previewItems.length > 0 && (
+      <div class="frame cs-todo"><PreviewNote items={previewItems} /></div>
+    )}
+
+    <section class="cs-credits frame" aria-label="Credits">
+      <dl class="credits">
+        <div>
+          <dt>{d.roles.length > 1 ? 'Roles' : 'Role'}</dt>
+          <dd>{d.roles.map((r) => <span>{r.title}<span class="meta">, {r.period}</span></span>)}</dd>
+        </div>
+        <div><dt>Organisation</dt><dd>{d.organisation}</dd></div>
+        {d.team && <div><dt>Team</dt><dd>{d.team}</dd></div>}
+        <div><dt>Visibility</dt><dd>{visibilityText[d.visibility]}</dd></div>
+      </dl>
+      <div class="contrib">
+        <div>
+          <h2 class="h3">What I did</h2>
+          <ul class="contrib__list">{d.myContribution.map((c) => <li>{c}</li>)}</ul>
+        </div>
+        <div>
+          <h2 class="h3">What the team delivered</h2>
+          {d.teamDelivered.length > 0 ? (
+            <ul class="contrib__list">{d.teamDelivered.map((c) => <li>{c}</li>)}</ul>
+          ) : (
+            isPreview && <p class="meta" data-preview-only>Add what the wider team delivered, so your part and theirs are clearly separate.</p>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <Blocks blocks={d.blocks} />
+
+    <nav class="cs-next frame" aria-label="Next project">
+      <a href={`/work/${next.id}/`}>
+        <span class="meta">Next project</span>
+        <span class="cs-next__title">{next.data.title}</span>
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .cs-hero { background: var(--tint); padding-block: clamp(3rem, 10vh, 7rem) 0; }
+  .cs-hero__inner { display: grid; gap: 1.25rem; padding-bottom: clamp(3rem, 8vh, 5rem); }
+  .cs-title { font-weight: 760; font-stretch: 66%; font-size: clamp(3.25rem, 1rem + 9vw, 11rem); line-height: 0.86; letter-spacing: -0.018em; max-width: 14ch; text-wrap: balance; }
+  .cs-summary { max-width: 38ch; }
+  .cs-cover { padding-bottom: clamp(3rem, 7vw, 5rem); }
+  .cs-todo { padding-top: 3rem; }
+  .cs-credits {
+    padding-top: clamp(3rem, 7vw, 5rem);
+    display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: 2.5rem var(--col-gap);
+  }
+  .credits { margin: 0; display: grid; gap: 1.25rem; align-content: start; }
+  .credits dt { font-size: var(--fs-small); color: var(--graphite); }
+  .credits dd { margin: 0.2rem 0 0; display: grid; gap: 0.2rem; font-weight: 500; }
+  .contrib { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem var(--col-gap); }
+  .contrib__list { margin: 1rem 0 0; padding-left: 1.1rem; font-family: var(--serif); font-size: var(--fs-read); line-height: 1.6; display: grid; gap: 0.75rem; }
+  .cs-next { padding-top: var(--section); }
+  .cs-next a { display: grid; gap: 0.5rem; text-decoration: none; border-top: 1px solid var(--line); padding-top: 2rem; }
+  .cs-next__title { font-weight: 760; font-stretch: 66%; font-size: clamp(2.75rem, 1rem + 6vw, 7rem); line-height: 0.9; }
+  .cs-next a:hover .cs-next__title { text-decoration: underline; text-decoration-thickness: 3px; }
+  @media (max-width: 48rem) {
+    .cs-credits, .contrib { grid-template-columns: 1fr; }
+  }
+</style>

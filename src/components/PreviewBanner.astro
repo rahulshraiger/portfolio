@@ -1,0 +1,15 @@
+---
+import { isPreview } from '../lib/mode';
+---
+{isPreview && (
+  <div class="preview-banner" data-preview-only role="note">
+    Preview build. Hatched frames are placeholders awaiting your approved assets, and drafts are visible. None of this ships to the live site.
+  </div>
+)}
+<style>
+  .preview-banner {
+    background: var(--ink); color: var(--wall);
+    font-size: var(--fs-caption); line-height: 1.4;
+    padding: 0.55rem var(--gutter);
+  }
+</style>

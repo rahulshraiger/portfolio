@@ -1,0 +1,39 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import type { ArchivePiece } from '../lib/library';
+import { archiveTypeLabels } from '../lib/library';
+interface Props { entry: ArchivePiece; sizes?: string; caption?: boolean }
+const { entry, sizes = '(min-width: 64rem) 30vw, 50vw', caption = true } = Astro.props;
+const d = entry.data;
+const real = d.status !== 'placeholder' && d.image;
+const large = real ? await getImage({ src: d.image!, width: 1600, format: 'webp' }) : null;
+const tones: Record<string, string> = { behance: '#e2d7dd', social: '#d9dbe7', event: '#e6dccd', carousel: '#d6e0dd', branding: '#e0e2d4', video: '#d8dde6', other: '#e3dfd0' };
+const meta = [d.clientNamed && d.client ? d.client : null, d.year, d.role].filter(Boolean).join('. ');
+---
+<figure class="ac" data-type={d.type}>
+  <div class:list={['media', `media--${d.shape}`]}>
+    {real ? (
+      <button type="button" class="ac__open" data-large={large!.src} data-alt={d.alt} data-title={d.title} data-meta={meta} aria-label={`View larger: ${d.title}`}>
+        <Picture src={d.image!} alt={d.alt!} formats={['avif', 'webp']} sizes={sizes} loading="lazy" />
+      </button>
+    ) : (
+      <div class="ph" data-placeholder role="img" aria-label={`Placeholder awaiting upload: ${d.title}`} style={`--ph-bg: ${tones[d.type]}`}>
+        <span class="ph__tag">Awaiting upload</span>
+        <span class="ph__label">{d.title}</span>
+      </div>
+    )}
+  </div>
+  {caption && (
+    <figcaption class="ac__cap">
+      {real && <span class="ac__title">{d.title}</span>}
+      <span>{archiveTypeLabels[d.type]}{meta ? `. ${meta}` : ''}</span>
+      {real && d.link && <a class="text-link" href={d.link}>See the full project<span class="sr-only">: {d.title}</span></a>}
+    </figcaption>
+  )}
+</figure>
+<style>
+  .ac__open { all: unset; display: block; width: 100%; height: 100%; cursor: zoom-in; }
+  .ac__open:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+  .ac__cap { margin-top: 0.6rem; display: grid; gap: 0.1rem; font-size: var(--fs-caption); color: var(--graphite); line-height: 1.4; }
+  .ac__title { color: var(--ink); font-weight: 600; }
+</style>

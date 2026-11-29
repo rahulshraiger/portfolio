@@ -1,0 +1,117 @@
+# Creative archive
+#
+# One entry per piece. Curate it: include work that shows range and judgement, not everything.
+# Production shows an entry only when status is not placeholder AND cleared is true.
+#
+# Example of a finished entry:
+# - id: ar-01
+#   title: Murder mystery party identity
+#   type: event
+#   client: Client name
+#   clientNamed: true
+#   year: '2025'
+#   role: Concept and design
+#   shape: tall
+#   status: original
+#   cleared: true
+#   homepage: true
+#   order: 1
+#   image: ../assets/archive/murder-mystery-01.jpg
+#   alt: Vintage-style invitation poster with an eye motif and the party title
+#   link: https://www.behance.net/...
+
+- id: ar-01
+  title: Behance selection
+  type: behance
+  shape: tall
+  status: placeholder
+  homepage: true
+  order: 1
+
+- id: ar-02
+  title: Social creative
+  type: social
+  shape: square
+  status: placeholder
+  homepage: true
+  order: 2
+
+- id: ar-03
+  title: Event campaign poster
+  type: event
+  shape: tall
+  status: placeholder
+  homepage: true
+  order: 3
+
+- id: ar-04
+  title: Carousel series
+  type: carousel
+  shape: square
+  status: placeholder
+  homepage: true
+  order: 4
+
+- id: ar-05
+  title: Branding
+  type: branding
+  shape: wide
+  status: placeholder
+  homepage: true
+  order: 5
+
+- id: ar-06
+  title: Social creative
+  type: social
+  shape: tall
+  status: placeholder
+  homepage: true
+  order: 6
+
+- id: ar-07
+  title: YouTube channel art
+  type: video
+  shape: wide
+  status: placeholder
+  homepage: true
+  order: 7
+
+- id: ar-08
+  title: Event campaign series
+  type: event
+  shape: square
+  status: placeholder
+  homepage: false
+  order: 8
+
+- id: ar-09
+  title: Behance selection
+  type: behance
+  shape: square
+  status: placeholder
+  homepage: false
+  order: 9
+
+- id: ar-10
+  title: Carousel series
+  type: carousel
+  shape: tall
+  status: placeholder
+  homepage: false
+  order: 10
+
+- id: ar-11
+  title: Social creative
+  type: social
+  shape: square
+  status: placeholder
+  homepage: false
+  order: 11
+
+- id: ar-12
+  title: Branding
+  type: branding
+  shape: tall
+  status: placeholder
+  homepage: false
+  order: 12

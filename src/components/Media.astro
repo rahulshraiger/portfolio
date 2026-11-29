@@ -1,0 +1,53 @@
+---
+// Renders a real, optimised image or (in preview only) a labelled placeholder.
+// In production, placeholders render nothing, and the release guard double-checks.
+import { Picture } from 'astro:assets';
+import { isPreview } from '../lib/mode';
+import type { Asset } from '../lib/projects';
+
+interface Props {
+  asset: Asset;
+  sizes?: string;
+  eager?: boolean;
+  caption?: boolean;
+  class?: string;
+  transitionName?: string;
+}
+const { asset, sizes = '(min-width: 64rem) 50vw, 100vw', eager = false, caption = false, class: cls = '', transitionName } = Astro.props;
+const shape = asset.shape ?? 'wide';
+const real = asset.status !== 'placeholder' && asset.src;
+const show = real || isPreview;
+const statusText: Record<string, string> = {
+  original: '',
+  'approved-public': '',
+  anonymised: 'Anonymised: client details removed.',
+};
+const captionText = [asset.caption, asset.captured ? `Captured ${asset.captured}.` : '', real ? statusText[asset.status] : '']
+  .filter(Boolean)
+  .join(' ');
+const style = transitionName ? `view-transition-name: ${transitionName}` : undefined;
+---
+{show && (
+  <figure class:list={['figure', cls]}>
+    <div class:list={[shape === 'phone' && 'phone']}>
+      <div class:list={['media', `media--${shape}`]} style={style}>
+        {real ? (
+          <Picture
+            src={asset.src!}
+            alt={asset.alt!}
+            formats={['avif', 'webp']}
+            sizes={sizes}
+            loading={eager ? 'eager' : 'lazy'}
+            fetchpriority={eager ? 'high' : 'auto'}
+          />
+        ) : (
+          <div class="ph" data-placeholder role="img" aria-label={`Placeholder awaiting upload: ${asset.label}`}>
+            <span class="ph__tag">Awaiting upload</span>
+            <span class="ph__label">{asset.label}</span>
+          </div>
+        )}
+      </div>
+    </div>
+    {caption && captionText && <figcaption>{captionText}</figcaption>}
+  </figure>
+)}

@@ -1,0 +1,171 @@
+---
+import Base from '../../layouts/Base.astro';
+import Media from '../../components/Media.astro';
+import { categories, disciplines } from '../../config/site';
+import { getProjects, displayable } from '../../lib/projects';
+
+const projects = await getProjects();
+const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
+const counts = categories
+  .map((c) => ({ ...c, count: projects.filter((p) => p.data.categories.includes(c.id)).length }))
+  .filter((c) => c.count > 0);
+---
+<Base title="Work" description="Selected work by Rahul Shraiger: creator and realtor storefronts, VidCon Anaheim 2026, real estate onboarding, neighbourhood guides and campaigns.">
+  <header class="work-head frame">
+    <h1 class="work-title">Work</h1>
+    <p class="lede work-intro">Storefronts, onboarding, events and campaigns. Each project shows what I did, what the team delivered and the real work behind it.</p>
+  </header>
+
+  {projects.length > 0 ? (
+    <section class="work frame" data-work>
+      <div class="work-tools">
+        <div class="filters" role="group" aria-label="Filter projects">
+          <button type="button" aria-pressed="true" data-filter="all">All <span class="n">{projects.length}</span></button>
+          {counts.map((c) => (
+            <button type="button" aria-pressed="false" data-filter={c.id}>{c.label} <span class="n">{c.count}</span></button>
+          ))}
+        </div>
+        <div class="views" role="group" aria-label="Layout">
+          <button type="button" aria-pressed="true" data-set-view="index">Index</button>
+          <button type="button" aria-pressed="false" data-set-view="grid">Grid</button>
+        </div>
+      </div>
+      <p class="sr-only" aria-live="polite" data-status></p>
+      <p class="meta work-discipline" data-discipline-note hidden></p>
+
+      <ol role="list" class="work-list" data-list data-view="index">
+        {projects.map((p) => {
+          const d = p.data;
+          const previews = [d.cover, d.secondary].filter(displayable);
+          return (
+            <li class="work-item" data-categories={d.categories.join(' ')} data-disciplines={d.disciplines.join(' ')} style={`--tint: ${d.tint}`}>
+              <a class="work-item__link" href={`/work/${p.id}/`}>
+                <span class="work-item__title">{d.title}</span>
+                <span class="work-item__meta">{d.categories.map(catLabel).join(', ')}<span class="work-item__year">{d.year}{d.format === 'method' ? '. Written case study' : ''}</span></span>
+                {previews.length > 0 && (
+                  <span class="work-item__preview">
+                    {previews.map((a, i) => <Media asset={a} sizes="(min-width: 64rem) 40vw, 90vw" transitionName={i === 0 ? `cover-${p.id}` : undefined} />)}
+                  </span>
+                )}
+                <span class="work-item__summary">{d.summary}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  ) : (
+    <section class="frame"><p class="read">New case studies are on their way.</p></section>
+  )}
+</Base>
+
+<style>
+  .work-head { padding-block: clamp(3rem, 10vh, 7rem) clamp(2rem, 5vh, 3.5rem); display: grid; gap: 1.5rem; }
+  .work-title { font-weight: 760; font-stretch: 66%; font-size: clamp(5rem, 22vw, 20rem); line-height: 0.8; letter-spacing: -0.02em; }
+  .work-intro { max-width: 40ch; }
+
+  .work-tools { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: center; padding-block: 1rem; border-block: 1px solid var(--line); position: sticky; top: 0; background: var(--wall); z-index: 5; }
+  .filters, .views { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .filters button, .views button {
+    background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.9rem;
+    cursor: pointer; font-size: var(--fs-small); font-weight: 500;
+  }
+  .filters button:hover, .views button:hover { border-color: var(--ink); }
+  .filters button[aria-pressed='true'], .views button[aria-pressed='true'] { background: var(--ink); color: var(--wall); border-color: var(--ink); }
+  .n { opacity: 0.6; font-variant-numeric: tabular-nums; margin-left: 0.2rem; }
+  .work-discipline { margin-top: 1rem; }
+
+  /* Index view */
+  .work-list { margin: 0; }
+  .work-item[hidden] { display: none; }
+  [data-view='index'] .work-item { border-bottom: 1px solid var(--line); }
+  [data-view='index'] .work-item__link {
+    display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 3fr); gap: 0.5rem var(--col-gap);
+    padding-block: clamp(1.25rem, 3vw, 2rem); text-decoration: none; align-items: baseline;
+  }
+  [data-view='index'] .work-item__title {
+    font-weight: 740; font-stretch: 70%; font-size: clamp(2.25rem, 1rem + 5vw, 5.5rem); line-height: 0.92; letter-spacing: -0.012em;
+    transition: font-stretch var(--dur) var(--ease-out);
+  }
+  [data-view='index'] .work-item__meta { font-size: var(--fs-small); color: var(--graphite); justify-self: end; text-align: right; }
+  [data-view='index'] .work-item__summary { display: none; }
+  [data-view='index'] .work-item__year { display: block; }
+  [data-view='index'] .work-item__preview {
+    grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 1.4fr) minmax(0, 5.6fr); gap: var(--col-gap);
+    align-items: end; max-height: 0; overflow: hidden; opacity: 0;
+    transition: max-height var(--dur) var(--ease-out), opacity var(--dur-quick), margin var(--dur) var(--ease-out);
+  }
+  [data-view='index'] .work-item__preview :global(.figure:first-child) { grid-column: 1; }
+  [data-view='index'] .work-item__link:hover .work-item__preview,
+  [data-view='index'] .work-item__link:focus-visible .work-item__preview { max-height: 34rem; opacity: 1; margin-top: 1rem; }
+  [data-view='index'] .work-item__link:hover .work-item__title { font-stretch: 62%; }
+  @media (hover: none) {
+    [data-view='index'] .work-item__preview { max-height: none; opacity: 1; margin-top: 1rem; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+  }
+  @media (max-width: 40rem) {
+    [data-view='index'] .work-item__link { grid-template-columns: 1fr; }
+    [data-view='index'] .work-item__meta { justify-self: start; text-align: left; }
+  }
+
+  /* Grid view */
+  .work-list[data-view='grid'] { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2.5rem, 5vw, 4rem) var(--col-gap); padding-top: 2.5rem; }
+  [data-view='grid'] .work-item { grid-column: span 6; }
+  [data-view='grid'] .work-item:nth-child(4n + 1) { grid-column: 1 / span 7; }
+  [data-view='grid'] .work-item:nth-child(4n + 2) { grid-column: 9 / span 4; margin-top: 6rem; }
+  [data-view='grid'] .work-item:nth-child(4n + 3) { grid-column: 2 / span 5; }
+  [data-view='grid'] .work-item:nth-child(4n) { grid-column: 7 / span 6; margin-top: 3rem; }
+  [data-view='grid'] .work-item__link { display: grid; gap: 0.75rem; text-decoration: none; }
+  [data-view='grid'] .work-item__preview { order: -1; display: block; }
+  [data-view='grid'] .work-item__preview :global(.figure:not(:first-child)) { display: none; }
+  [data-view='grid'] .work-item__title { font-weight: 720; font-stretch: 78%; font-size: var(--fs-h2); line-height: 1; }
+  [data-view='grid'] .work-item__meta { font-size: var(--fs-small); color: var(--graphite); }
+  [data-view='grid'] .work-item__year::before { content: '. '; }
+  [data-view='grid'] .work-item__summary { font-family: var(--serif); font-size: var(--fs-read); line-height: 1.5; max-width: 46ch; }
+  [data-view='grid'] .work-item__link:not(:has(.work-item__preview))::before {
+    content: ''; display: block; aspect-ratio: 16 / 10; background: var(--tint); order: -2;
+  }
+  @media (max-width: 48rem) {
+    [data-view='grid'] .work-item:nth-child(n) { grid-column: 1 / -1; margin-top: 0; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-work]');
+  if (root) {
+    const list = root.querySelector<HTMLElement>('[data-list]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const note = root.querySelector<HTMLElement>('[data-discipline-note]')!;
+    const items = [...root.querySelectorAll<HTMLElement>('.work-item')];
+    const filterBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const viewBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-set-view]')];
+    const disciplineLabels: Record<string, string> = { 'customer-marketing': 'Customer marketing', 'creator-commerce': 'Creator commerce', 'platform-experience': 'Platform experience' };
+
+    const apply = (key: string, fromHash = false) => {
+      const isDiscipline = key in disciplineLabels;
+      let shown = 0;
+      for (const it of items) {
+        const match = key === 'all' || (isDiscipline ? it.dataset.disciplines!.split(' ').includes(key) : it.dataset.categories!.split(' ').includes(key));
+        it.hidden = !match;
+        if (match) shown++;
+      }
+      filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === (isDiscipline ? '' : key))));
+      note.hidden = !isDiscipline;
+      if (isDiscipline) note.textContent = `Showing ${disciplineLabels[key].toLowerCase()} work.`;
+      status.textContent = `Showing ${shown} ${shown === 1 ? 'project' : 'projects'}.`;
+      if (!fromHash) history.replaceState(null, '', key === 'all' ? location.pathname : `#${key}`);
+    };
+    filterBtns.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter!)));
+    viewBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        list.dataset.view = b.dataset.setView!;
+        viewBtns.forEach((v) => v.setAttribute('aria-pressed', String(v === b)));
+      }),
+    );
+    const fromHash = () => {
+      const key = location.hash.slice(1);
+      if (key && (filterBtns.some((b) => b.dataset.filter === key) || key in disciplineLabels)) apply(key, true);
+    };
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+  }
+</script>
