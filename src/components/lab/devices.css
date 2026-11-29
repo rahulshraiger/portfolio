@@ -1,0 +1,37 @@
+/* Device frames for the design lab: quiet, product-showcase quality. */
+.dev { margin: 0; position: relative; }
+.dev__screen { position: relative; overflow: hidden; background: #f4f2ee; }
+.dev__screen picture { display: block; }
+.dev__img { display: block; width: 100%; height: auto; transition: transform 1.2s var(--ease-out); will-change: transform; }
+
+.dev--desktop {
+  border-radius: 12px; overflow: hidden; background: #f4f2ee;
+  box-shadow: 0 0 0 1px rgb(28 31 38 / 0.1), 0 30px 60px -28px rgb(10 10 12 / 0.45), 0 10px 24px -14px rgb(10 10 12 / 0.3);
+}
+.dev__chrome {
+  height: clamp(22px, 2.2vw, 32px); display: flex; align-items: center; gap: 0.75rem;
+  padding-inline: 0.8rem; background: #f4f2ee; border-bottom: 1px solid rgb(28 31 38 / 0.08);
+}
+.dev__dots { display: flex; gap: 5px; }
+.dev__dots i { width: 8px; height: 8px; border-radius: 50%; background: rgb(28 31 38 / 0.16); }
+.dev__url {
+  margin-inline: auto; transform: translateX(-1.2rem);
+  font-size: 0.6875rem; color: rgb(28 31 38 / 0.55); background: rgb(28 31 38 / 0.06);
+  padding: 0.15rem 1.6rem; border-radius: 999px; letter-spacing: 0.01em;
+}
+
+.dev--phone {
+  padding: clamp(5px, 0.55vw, 8px); border-radius: clamp(1.6rem, 3vw, 2.6rem); background: #121316;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 34px 60px -24px rgb(10 10 12 / 0.55), 0 10px 20px -10px rgb(10 10 12 / 0.35);
+}
+.dev--phone .dev__screen { aspect-ratio: 9 / 19.5; border-radius: clamp(1.25rem, 2.5vw, 2.15rem); }
+
+/* Gentle movement: hovering scrolls slowly through the real page. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .dev:hover .dev__img { transform: translateY(var(--pan)); transition: transform 18s cubic-bezier(0.45, 0, 0.55, 1); }
+  .dev--phone:hover .dev__img { transition-duration: 14s; }
+}
+/* When a composition arrives, the phone screen eases a little way down the page once. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-in .dev--phone:not(:hover) .dev__img { transform: translateY(calc(var(--pan) * 0.16)); transition: transform 3.4s cubic-bezier(0.45, 0, 0.55, 1) 0.7s; }
+}

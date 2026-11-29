@@ -1,0 +1,121 @@
+# Design lab storefronts: prototype data for /design-lab only.
+# Replace or add storefronts here. Each one can have any number of views
+# (links, feed, shop...) for desktop and mobile. Placeholders have no views.
+
+- id: lab-01
+  label: Creator storefront
+  category: creator
+  niche: lifestyle
+  work: built
+  # Observational summary of what the screenshots show. Edit freely.
+  summary: Subscriptions, direct messages, social links, a YouTube integration and a video series, in Links and Feed views.
+  status: original
+  cleared: false
+  featured: true
+  order: 1
+  extractFrom: lab/creator-01-desktop-links.png
+  palette:
+    deep: '#4a1a17'
+    accent: '#8a2320'
+    paper: '#ebddd0'
+  views:
+    - view: links
+      device: desktop
+      image: ../assets/lab/creator-01-desktop-links.png
+      alt: Creator storefront on desktop, Links view. Cover photo, profile picture, social icons, Subscribe and Message Me buttons, link banners, a YouTube video and a video series.
+    - view: feed
+      device: desktop
+      image: ../assets/lab/creator-01-desktop-feed.png
+      alt: Creator storefront on desktop, Feed view. Profile header above a subscriber post with a photo, likes, comments and a Send Tip button.
+    - view: links
+      device: mobile
+      image: ../assets/lab/creator-01-mobile-links.png
+      alt: Creator storefront on mobile, Links view, showing the full page from cover photo to footer.
+
+- id: lab-02
+  label: Creator storefront, slot 02
+  category: creator
+  niche: fashion
+  work: built
+  status: placeholder
+  order: 2
+
+- id: lab-03
+  label: Realtor storefront, slot 03
+  category: realtor
+  niche: luxury homes
+  work: built
+  status: placeholder
+  order: 3
+
+- id: lab-04
+  label: Podcaster storefront, slot 04
+  category: podcaster
+  niche: business
+  work: built
+  status: placeholder
+  order: 4
+
+- id: lab-05
+  label: Influencer storefront, slot 05
+  category: influencer
+  niche: beauty
+  work: built
+  status: placeholder
+  order: 5
+
+- id: lab-06
+  label: Creator storefront, slot 06
+  category: creator
+  niche: fitness
+  work: built
+  status: placeholder
+  order: 6
+
+- id: lab-07
+  label: Realtor storefront, slot 07
+  category: realtor
+  niche: family homes
+  work: built
+  status: placeholder
+  order: 7
+
+- id: lab-08
+  label: Business storefront, slot 08
+  category: business
+  niche: food and drink
+  work: built
+  status: placeholder
+  order: 8
+
+- id: lab-09
+  label: Creator storefront, slot 09
+  category: creator
+  niche: comedy
+  work: built
+  status: placeholder
+  order: 9
+
+- id: lab-10
+  label: Influencer storefront, slot 10
+  category: influencer
+  niche: travel
+  work: built
+  status: placeholder
+  order: 10
+
+- id: lab-11
+  label: Podcaster storefront, slot 11
+  category: podcaster
+  niche: wellness
+  work: built
+  status: placeholder
+  order: 11
+
+- id: lab-12
+  label: Realtor storefront, slot 12
+  category: realtor
+  niche: luxury homes
+  work: built
+  status: placeholder
+  order: 12

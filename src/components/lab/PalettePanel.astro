@@ -1,0 +1,47 @@
+---
+import type { ResolvedPalette } from '../../lib/palette';
+interface Props { palette: ResolvedPalette; label: string }
+const { palette, label } = Astro.props;
+const keys = ['deep', 'accent', 'paper'] as const;
+const names = { deep: 'Deep (showcase background)', accent: 'Accent (lines, small details)', paper: 'Paper (light background)' };
+---
+<section class="pp frame" id="colour" aria-labelledby="pp-title">
+  <div class="pp__head reveal">
+    <h2 id="pp-title" class="pp__title">Project colour</h2>
+    <p class="pp__intro">Navigation, type and layout stay the same everywhere. Each project may tint only its own showcase: background, accent lines and small details. Colours are extracted from the screenshot automatically, a manual override wins, and every pairing is contrast-checked at build time.</p>
+  </div>
+  <div class="pp__grid reveal">
+    <div>
+      <h3 class="pp__h">{label}: extracted</h3>
+      <ul role="list" class="sw">{palette.extracted ? keys.map((k) => <li><span class="sw__chip" style={`background: ${palette.extracted![k]}`}></span><span>{names[k]}</span><code>{palette.extracted![k]}</code></li>) : <li>No extraction source set.</li>}</ul>
+    </div>
+    <div>
+      <h3 class="pp__h">In use</h3>
+      <ul role="list" class="sw">{keys.map((k) => <li><span class="sw__chip" style={`background: ${palette[k]}`}></span><span>{names[k]}{palette.overridden.includes(k) && <em> (manual override)</em>}</span><code>{palette[k]}</code></li>)}</ul>
+    </div>
+    <div>
+      <h3 class="pp__h">Contrast checks</h3>
+      <ul role="list" class="checks">{palette.checks.map((c) => <li class:list={[c.pass ? 'pass' : 'fail']}><span>{c.pass ? 'Pass' : 'Fail'}</span> {c.label}: {c.ratio}:1</li>)}</ul>
+    </div>
+  </div>
+</section>
+<style>
+  .pp { padding-top: var(--section); }
+  .pp__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: end; margin-bottom: 2.5rem; }
+  .pp__title { grid-column: 1 / span 6; font-weight: 760; font-stretch: 66%; font-size: clamp(2.75rem, 1rem + 5vw, 6rem); line-height: 0.86; }
+  .pp__intro { grid-column: 8 / span 5; font-family: var(--serif); font-size: var(--fs-read); line-height: 1.55; }
+  .pp__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem var(--col-gap); border-top: 1px solid var(--line); padding-top: 1.5rem; }
+  .pp__h { font-size: var(--fs-small); font-weight: 650; margin-bottom: 1rem; }
+  .sw { margin: 0; display: grid; gap: 0.75rem; }
+  .sw li { display: grid; grid-template-columns: 2.5rem 1fr auto; gap: 0.75rem; align-items: center; font-size: var(--fs-small); }
+  .sw em { font-style: normal; color: var(--graphite); }
+  .sw__chip { width: 2.5rem; height: 2.5rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(28 31 38 / 0.12); }
+  code { font-size: var(--fs-caption); color: var(--graphite); font-family: ui-monospace, Menlo, monospace; }
+  .checks { margin: 0; display: grid; gap: 0.6rem; font-size: var(--fs-small); }
+  .checks span { display: inline-block; min-width: 2.75rem; font-weight: 650; }
+  .checks .fail span { color: #b3261e; }
+  @media (max-width: 56rem) {
+    .pp__head, .pp__grid { grid-template-columns: 1fr; row-gap: 1rem; }
+    .pp__title, .pp__intro { grid-column: 1; }
+  }
+</style>

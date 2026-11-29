@@ -1,0 +1,323 @@
+---
+import { getImage } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import DevicePhone from './DevicePhone.astro';
+import DeviceDesktop from './DeviceDesktop.astro';
+import { clientTypeLabels, workLabels } from '../../lib/library';
+
+interface Props { items: CollectionEntry<'labStorefronts'>[] }
+const { items } = Astro.props;
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const categories = [...new Set(items.map((i) => i.data.category))].map((id) => ({ id, label: clientTypeLabels[id], n: items.filter((i) => i.data.category === id).length }));
+const niches = [...new Set(items.map((i) => i.data.niche))].sort().map((id) => ({ id, label: cap(id), n: items.filter((i) => i.data.niche === id).length }));
+const KNOWN_VIEWS = ['links', 'feed'];
+
+// Viewer data: optimised images for every real view.
+const viewer = await Promise.all(
+  items.filter((i) => i.data.status !== 'placeholder' && i.data.views.length).map(async (i) => ({
+    id: i.id,
+    label: i.data.label,
+    meta: `${clientTypeLabels[i.data.category]}. ${cap(i.data.niche)}. ${workLabels[i.data.work]}.`,
+    views: await Promise.all(i.data.views.map(async (v) => {
+      const img = await getImage({ src: v.image, width: Math.min(v.image.width, v.device === 'desktop' ? 1600 : 720), format: 'webp' });
+      return { view: v.view, device: v.device, src: img.src, alt: v.alt, w: v.image.width, h: v.image.height };
+    })),
+  })),
+);
+const allViews = [...new Set([...KNOWN_VIEWS, ...items.flatMap((i) => i.data.views.map((v) => v.view))])];
+---
+<section class="coll" id="collection" aria-labelledby="coll-title" data-coll>
+  <div class="coll__head frame reveal">
+    <h2 id="coll-title" class="coll__title">The collection</h2>
+    <p class="coll__intro">Browse by category or niche. Open any storefront to switch between desktop and mobile, and between its views.</p>
+  </div>
+
+  <div class="coll__filters frame">
+    <div class="chips" role="group" aria-label="Category">
+      <span class="chips__label">Category</span>
+      <button type="button" aria-pressed="true" data-f="category" data-v="all">All <span class="n">{items.length}</span></button>
+      {categories.map((c) => <button type="button" aria-pressed="false" data-f="category" data-v={c.id}>{c.label} <span class="n">{c.n}</span></button>)}
+    </div>
+    <div class="chips" role="group" aria-label="Niche">
+      <span class="chips__label">Niche</span>
+      <button type="button" aria-pressed="true" data-f="niche" data-v="all">All</button>
+      {niches.map((c) => <button type="button" aria-pressed="false" data-f="niche" data-v={c.id}>{c.label}</button>)}
+    </div>
+  </div>
+
+  <div class="coll__track" data-track tabindex="0" role="region" aria-label="Storefront collection. Scroll sideways or use the arrow keys.">
+    <ul role="list" class="coll__list" data-list>
+      {items.map((i) => {
+        const d = i.data;
+        const real = d.status !== 'placeholder' && d.views.length > 0;
+        const card = d.views.find((v) => v.device === 'mobile') ?? d.views[0];
+        return (
+          <li class="cc" data-category={d.category} data-niche={d.niche} style={`view-transition-name: cc-${i.id}`}>
+            {real && card ? (
+              <button type="button" class="cc__open" data-open={i.id} aria-label={`Open ${d.label}: desktop and mobile views`}>
+                {card.device === 'mobile'
+                  ? <DevicePhone image={card.image} alt={card.alt} sizes="16rem" />
+                  : <DeviceDesktop image={card.image} alt={card.alt} sizes="20rem" />}
+                <span class="cc__hint" aria-hidden="true">View</span>
+              </button>
+            ) : (
+              <div class="cc__ph" data-placeholder role="img" aria-label={`Placeholder awaiting upload: ${d.label}`}>
+                <div class="cc__phscreen"><span class="ph__tag">Awaiting upload</span><span>{d.label}</span></div>
+              </div>
+            )}
+            <p class="cc__label">{real ? d.label : `Slot ${i.id.slice(-2)}`}</p>
+            <p class="cc__meta">{clientTypeLabels[d.category]}. {cap(d.niche)}.{real && ` ${workLabels[d.work]}.`}</p>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+
+  <div class="coll__nav frame">
+    <p class="cc__count" aria-live="polite" data-count>{items.length} storefronts</p>
+    <label class="coll__scrub"><span class="sr-only">Scroll position in the collection</span><input type="range" min="0" max="1000" value="0" data-scrub /></label>
+    <div class="coll__btns">
+      <button type="button" data-step="-1" aria-label="Previous storefronts">Previous</button>
+      <button type="button" data-step="1" aria-label="Next storefronts">Next</button>
+    </div>
+  </div>
+
+  <dialog class="vw" aria-labelledby="vw-title" data-viewer>
+    <div class="vw__bar">
+      <div class="vw__id">
+        <h2 id="vw-title" class="vw__title" data-title></h2>
+        <p class="vw__meta" data-meta></p>
+      </div>
+      <div class="vw__controls">
+        <div class="seg" role="group" aria-label="Device">
+          <button type="button" data-device="desktop" aria-pressed="true">Desktop</button>
+          <button type="button" data-device="mobile" aria-pressed="false">Mobile</button>
+        </div>
+        <div class="seg" role="group" aria-label="View" data-views>
+          {allViews.map((v) => <button type="button" data-view={v} aria-pressed="false">{cap(v)}</button>)}
+        </div>
+      </div>
+      <div class="vw__nav">
+        <button type="button" data-prev aria-label="Previous storefront">Prev</button>
+        <button type="button" data-next aria-label="Next storefront">Next</button>
+        <button type="button" data-close class="vw__close">Close</button>
+      </div>
+    </div>
+    <p class="vw__note" data-note aria-live="polite"></p>
+    <div class="vw__stage" data-stage>
+      <div class="vw__device" data-frame>
+        <div class="dev__chrome vw__chrome" aria-hidden="true"><span class="dev__dots"><i></i><i></i><i></i></span><span class="dev__url">pop.store</span></div>
+        <div class="vw__screen" tabindex="0" aria-label="Storefront preview. Scroll to see the full page."><img data-img alt="" /></div>
+      </div>
+    </div>
+  </dialog>
+  <script type="application/json" data-viewer-json set:html={JSON.stringify(viewer)} />
+</section>
+
+<style>
+  .coll { padding-block: var(--section) 0; }
+  .coll__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: end; margin-bottom: clamp(1.75rem, 4vw, 3rem); }
+  .coll__title { grid-column: 1 / span 7; font-weight: 760; font-stretch: 66%; font-size: clamp(3rem, 1rem + 7vw, 8.5rem); line-height: 0.84; letter-spacing: -0.018em; }
+  .coll__intro { grid-column: 9 / span 4; font-family: var(--serif); font-size: var(--fs-read); line-height: 1.5; }
+  .coll__filters { display: grid; gap: 0.6rem; padding-block: 1rem; border-block: 1px solid var(--line); }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+  .chips__label { font-size: var(--fs-caption); color: var(--graphite); width: 5.5rem; flex: none; }
+  .chips button {
+    background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.38rem 0.85rem; cursor: pointer;
+    font-size: var(--fs-small); font-weight: 500; white-space: nowrap;
+    transition: background-color var(--dur-quick), color var(--dur-quick), border-color var(--dur-quick);
+  }
+  .chips button:hover { border-color: var(--ink); }
+  .chips button[aria-pressed='true'] { background: var(--ink); color: var(--wall); border-color: var(--ink); }
+  .n { opacity: 0.6; margin-left: 0.1rem; }
+
+  .coll__track { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2.5rem var(--gutter) 1.5rem; scroll-padding-inline: var(--gutter); }
+  .coll__track::-webkit-scrollbar { display: none; }
+  .coll__list { display: flex; gap: clamp(1.25rem, 2.4vw, 2.25rem); margin: 0; width: max-content; align-items: start; }
+  .cc { width: clamp(11.5rem, 15vw, 15rem); scroll-snap-align: start; }
+  .cc[hidden] { display: none; }
+  .cc:nth-child(even) { margin-top: clamp(1.5rem, 4vw, 3rem); }
+  .cc__open { all: unset; display: block; position: relative; cursor: pointer; border-radius: 2rem; }
+  .cc__open:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 4px; }
+  .cc__open :global(.dev) { transition: transform var(--dur) var(--ease-out); }
+  @media (hover: hover) { .cc__open:hover :global(.dev) { transform: translateY(-6px); } }
+  .cc__hint {
+    position: absolute; left: 50%; bottom: 1.25rem; translate: -50% 0; z-index: 3;
+    background: var(--ink); color: var(--wall); font-size: var(--fs-caption); font-weight: 600;
+    padding: 0.35rem 0.9rem; border-radius: 999px; opacity: 0; transition: opacity var(--dur-quick);
+  }
+  .cc__open:hover .cc__hint, .cc__open:focus-visible .cc__hint { opacity: 1; }
+  @media (hover: none) { .cc__hint { opacity: 1; } }
+  .cc__ph { padding: 6px; border-radius: 1.9rem; border: 1px solid var(--line); background: var(--paper); }
+  .cc__phscreen {
+    aspect-ratio: 9 / 19.5; border-radius: 1.5rem; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.25rem;
+    text-align: center; padding: 1rem; font-size: var(--fs-caption); color: var(--graphite);
+    background-color: #e2e3dd; background-image: repeating-linear-gradient(135deg, transparent 0 11px, rgb(28 31 38 / 0.06) 11px 12px);
+  }
+  .cc__label { margin-top: 0.85rem; font-weight: 600; font-size: var(--fs-small); }
+  .cc__meta { font-size: var(--fs-caption); color: var(--graphite); }
+
+  .coll__nav { display: grid; grid-template-columns: auto 1fr auto; gap: 1.5rem; align-items: center; }
+  .cc__count { font-size: var(--fs-small); color: var(--graphite); font-variant-numeric: tabular-nums; }
+  .coll__scrub input { width: 100%; accent-color: var(--ink); }
+  .coll__btns { display: flex; gap: 0.5rem; }
+  .coll__btns button, .seg button, .vw__nav button {
+    background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.42rem 0.95rem; cursor: pointer; font-weight: 500; font-size: var(--fs-small);
+  }
+  .coll__btns button:hover, .vw__nav button:hover { border-color: var(--ink); }
+
+  /* Filter transitions */
+  ::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1); }
+
+  /* Viewer */
+  .vw { width: 100vw; height: 100svh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--wall); color: var(--ink); }
+  .vw[open] { display: grid; grid-template-rows: auto auto 1fr; }
+  .vw::backdrop { background: rgb(28 31 38 / 0.6); }
+  .vw__bar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem 1.5rem; align-items: center; padding: 1rem var(--gutter); border-bottom: 1px solid var(--line); }
+  .vw__title { font-weight: 720; font-stretch: 76%; font-size: 1.5rem; line-height: 1; }
+  .vw__meta { font-size: var(--fs-caption); color: var(--graphite); margin-top: 0.3rem; }
+  .vw__controls { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+  .seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; gap: 2px; }
+  .seg button { border: 0; }
+  .seg button[aria-pressed='true'] { background: var(--ink); color: var(--wall); }
+  .seg button:disabled { opacity: 0.38; cursor: not-allowed; text-decoration: line-through; }
+  .vw__nav { display: flex; gap: 0.5rem; justify-content: end; }
+  .vw__nav button:disabled { opacity: 0.38; cursor: not-allowed; }
+  .vw__close { background: var(--ink) !important; color: var(--wall); border-color: var(--ink) !important; }
+  .vw__note { text-align: center; font-size: var(--fs-caption); color: var(--graphite); min-height: 1.6rem; padding-top: 0.4rem; }
+  .vw__stage { min-height: 0; display: grid; place-items: center; padding: 0.5rem var(--gutter) 1.5rem; }
+  .vw__device { height: 100%; display: grid; grid-template-rows: auto 1fr; overflow: hidden; background: #f4f2ee;
+    box-shadow: 0 0 0 1px rgb(28 31 38 / 0.1), 0 30px 60px -28px rgb(10 10 12 / 0.45); }
+  .vw__device[data-device='desktop'] { width: min(100%, 72rem); border-radius: 12px; }
+  .vw__device[data-device='mobile'] { width: auto; aspect-ratio: 9 / 19.5; max-width: 100%; border-radius: 2.4rem; padding: 8px; background: #121316; grid-template-rows: 1fr; }
+  .vw__device[data-device='mobile'] .vw__chrome { display: none; }
+  .vw__device[data-device='mobile'] .vw__screen { border-radius: 1.9rem; }
+  .vw__screen { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+  .vw__screen img { display: block; width: 100%; height: auto; }
+  ::view-transition-old(vw-device), ::view-transition-new(vw-device) { animation-duration: 320ms; }
+
+  @media (max-width: 64rem) {
+    .coll__head { grid-template-columns: 1fr; row-gap: 1rem; }
+    .coll__title, .coll__intro { grid-column: 1; }
+    .vw__bar { grid-template-columns: 1fr auto; }
+    .vw__controls { grid-column: 1 / -1; grid-row: 2; justify-content: start; }
+  }
+  @media (max-width: 40rem) {
+    .coll__title { font-size: clamp(3rem, 16vw, 4.5rem); }
+    .coll__filters { padding-inline: 0; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-inline: var(--gutter); -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+    .chips::-webkit-scrollbar { display: none; }
+    .chips__label { width: auto; margin-right: 0.25rem; }
+    .cc { width: 58vw; }
+    .cc:nth-child(even) { margin-top: 1.5rem; }
+    .coll__nav { grid-template-columns: 1fr auto; }
+    .coll__scrub { grid-column: 1 / -1; grid-row: 1; }
+    .vw__bar { padding-block: 0.75rem; }
+    .vw__nav button[data-prev], .vw__nav button[data-next] { display: none; }
+    .vw__stage { padding-inline: 0.75rem; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-coll]');
+  if (root) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const withTransition = (fn: () => void) => {
+      const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+      if (d.startViewTransition && !reduce.matches) d.startViewTransition(fn); else fn();
+    };
+
+    // Filters
+    const cards = [...root.querySelectorAll<HTMLElement>('.cc')];
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const state: Record<string, string> = { category: 'all', niche: 'all' };
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const apply = () => {
+      let n = 0;
+      for (const c of cards) {
+        const ok = (state.category === 'all' || c.dataset.category === state.category) && (state.niche === 'all' || c.dataset.niche === state.niche);
+        c.hidden = !ok; if (ok) n++;
+      }
+      count.textContent = n === 0 ? 'No storefronts match these filters' : `${n} ${n === 1 ? 'storefront' : 'storefronts'}`;
+      track.scrollLeft = 0;
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-f]').forEach((b) =>
+      b.addEventListener('click', () => {
+        state[b.dataset.f!] = b.dataset.v!;
+        root.querySelectorAll<HTMLButtonElement>(`[data-f="${b.dataset.f}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        withTransition(apply);
+      }),
+    );
+
+    // Carousel: buttons, arrow keys and a scrubber that stays in sync.
+    const scrub = root.querySelector<HTMLInputElement>('[data-scrub]')!;
+    const max = () => track.scrollWidth - track.clientWidth;
+    const behavior = (): ScrollBehavior => (reduce.matches ? 'auto' : 'smooth');
+    root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => track.scrollBy({ left: Number(b.dataset.step) * track.clientWidth * 0.75, behavior: behavior() })),
+    );
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const card = cards.find((c) => !c.hidden);
+        track.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * ((card?.offsetWidth ?? 240) + 24), behavior: behavior() });
+      }
+    });
+    track.addEventListener('scroll', () => { scrub.value = String(max() > 0 ? Math.round((track.scrollLeft / max()) * 1000) : 0); }, { passive: true });
+    scrub.addEventListener('input', () => { track.scrollLeft = (Number(scrub.value) / 1000) * max(); });
+
+    // Viewer
+    type View = { view: string; device: 'desktop' | 'mobile'; src: string; alt: string; w: number; h: number };
+    type Item = { id: string; label: string; meta: string; views: View[] };
+    const data: Item[] = JSON.parse(root.querySelector('[data-viewer-json]')!.textContent || '[]');
+    const dialog = root.querySelector<HTMLDialogElement>('[data-viewer]')!;
+    const frame = dialog.querySelector<HTMLElement>('[data-frame]')!;
+    const img = dialog.querySelector<HTMLImageElement>('[data-img]')!;
+    const note = dialog.querySelector<HTMLElement>('[data-note]')!;
+    const screen = dialog.querySelector<HTMLElement>('.vw__screen')!;
+    const deviceBtns = [...dialog.querySelectorAll<HTMLButtonElement>('[data-device]')];
+    const viewBtns = [...dialog.querySelectorAll<HTMLButtonElement>('[data-view]')];
+    let item: Item | null = null, device: 'desktop' | 'mobile' = 'desktop', view = 'links', opener: HTMLElement | null = null;
+    frame.style.viewTransitionName = 'vw-device';
+
+    const render = () => {
+      if (!item) return;
+      const available = item.views.filter((v) => v.device === device);
+      if (!available.length) device = device === 'desktop' ? 'mobile' : 'desktop';
+      let v = item.views.find((x) => x.device === device && x.view === view) ?? item.views.find((x) => x.device === device)!;
+      view = v.view;
+      dialog.querySelector('[data-title]')!.textContent = item.label;
+      dialog.querySelector('[data-meta]')!.textContent = item.meta;
+      deviceBtns.forEach((b) => {
+        const has = item!.views.some((x) => x.device === b.dataset.device);
+        b.disabled = !has;
+        b.setAttribute('aria-pressed', String(b.dataset.device === device));
+      });
+      viewBtns.forEach((b) => {
+        const has = item!.views.some((x) => x.device === device && x.view === b.dataset.view);
+        b.disabled = !has;
+        b.title = has ? '' : 'Not supplied for this device yet';
+        b.setAttribute('aria-pressed', String(b.dataset.view === view));
+      });
+      const missing = viewBtns.filter((b) => b.disabled).map((b) => b.textContent);
+      note.textContent = missing.length ? `${missing.join(' and ')} not supplied for ${device} yet.` : '';
+      frame.dataset.device = device;
+      img.src = v.src; img.alt = v.alt; img.width = v.w; img.height = v.h;
+      screen.scrollTop = 0;
+    };
+    const navBtns = dialog.querySelectorAll<HTMLButtonElement>('[data-prev], [data-next]');
+    const open = (id: string) => { item = data.find((d) => d.id === id) ?? null; device = window.innerWidth < 640 ? 'mobile' : 'desktop'; view = 'links'; render(); navBtns.forEach((b) => (b.disabled = visibleIds().length < 2)); if (!dialog.open) dialog.showModal(); };
+    root.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) => b.addEventListener('click', () => { opener = b; open(b.dataset.open!); }));
+    deviceBtns.forEach((b) => b.addEventListener('click', () => { device = b.dataset.device as 'desktop' | 'mobile'; withTransition(render); }));
+    viewBtns.forEach((b) => b.addEventListener('click', () => { view = b.dataset.view!; withTransition(render); }));
+    const visibleIds = () => cards.filter((c) => !c.hidden).map((c) => c.querySelector<HTMLElement>('[data-open]')?.dataset.open).filter(Boolean) as string[];
+    const step = (dir: number) => {
+      const ids = visibleIds(); if (!item || ids.length < 2) return;
+      const i = ids.indexOf(item.id); item = data.find((d) => d.id === ids[(i + dir + ids.length) % ids.length])!; withTransition(render);
+    };
+    dialog.querySelector('[data-prev]')!.addEventListener('click', () => step(-1));
+    dialog.querySelector('[data-next]')!.addEventListener('click', () => step(1));
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => opener?.focus());
+  }
+</script>

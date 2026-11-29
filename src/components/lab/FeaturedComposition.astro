@@ -1,0 +1,145 @@
+---
+import DeviceDesktop from './DeviceDesktop.astro';
+import DevicePhone from './DevicePhone.astro';
+import type { CollectionEntry } from 'astro:content';
+import type { ResolvedPalette } from '../../lib/palette';
+import { clientTypeLabels, workLabels } from '../../lib/library';
+
+type Variant = 'stage' | 'wall' | 'spread' | 'cinema' | 'layers';
+interface Props { entry: CollectionEntry<'labStorefronts'>; palette: ResolvedPalette; variant: Variant; letter: string; name: string; note: string }
+const { entry, palette, variant, letter, name, note } = Astro.props;
+const d = entry.data;
+const find = (device: string, view: string) => d.views.find((v) => v.device === device && v.view === view);
+const desktopLinks = find('desktop', 'links');
+const desktopFeed = find('desktop', 'feed');
+const mobile = d.views.find((v) => v.device === 'mobile');
+const front = variant === 'layers' ? desktopFeed ?? desktopLinks : desktopLinks ?? desktopFeed;
+const back = variant === 'layers' && desktopFeed && desktopLinks ? desktopLinks : null;
+const viewsList = [...new Set(d.views.map((v) => v.view))].map((v) => v[0].toUpperCase() + v.slice(1)).join(', ');
+const id = `fc-${variant}`;
+const capitalise = (s: string) => s[0].toUpperCase() + s.slice(1);
+---
+<section class:list={['fc', `fc--${variant}`]} style={`--deep: ${palette.deep}; --accent: ${palette.accent}; --paper: ${palette.paper}`} aria-labelledby={id} data-reveal-root>
+  <p class="fc__lab frame"><strong>{letter}. {name}</strong> {note}</p>
+  <div class="fc__grid frame">
+    <header class="fc__text reveal">
+      <h2 id={id} class="fc__title">{variant === 'wall' ? <>Creator<br />storefront</> : d.label}</h2>
+      {d.summary && <p class="fc__summary">{d.summary}</p>}
+      <dl class="fc__meta">
+        <div><dt>Category</dt><dd>{clientTypeLabels[d.category]}</dd></div>
+        <div><dt>Niche</dt><dd>{capitalise(d.niche)}</dd></div>
+        <div><dt>Work</dt><dd>{workLabels[d.work]}</dd></div>
+        <div><dt>Views</dt><dd>{viewsList}</dd></div>
+      </dl>
+    </header>
+    <div class="fc__devices reveal">
+      {back && <div class="fc__back"><DeviceDesktop image={back.image} alt={back.alt} sizes="(min-width: 64rem) 45vw, 80vw" /></div>}
+      {front && <div class="fc__desktop"><DeviceDesktop image={front.image} alt={front.alt} sizes="(min-width: 64rem) 62vw, 100vw" /></div>}
+      {mobile && <div class="fc__phone"><DevicePhone image={mobile.image} alt={mobile.alt} /></div>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .fc { position: relative; padding-block: clamp(2rem, 5vw, 4rem) clamp(5rem, 12vw, 10rem); overflow: clip; }
+  .fc__lab {
+    font-size: var(--fs-caption); line-height: 1.45; max-width: 60rem; margin-bottom: clamp(2.5rem, 6vw, 5rem);
+    padding-block: 0.75rem; border-bottom: 1px solid currentColor; opacity: 0.75;
+  }
+  .fc__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); row-gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .fc__title { font-weight: 760; font-stretch: 66%; font-size: clamp(2.75rem, 1rem + 5.4vw, 6.5rem); line-height: 0.88; letter-spacing: -0.016em; text-wrap: balance; }
+  .fc__summary { font-family: var(--serif); font-size: var(--fs-read); line-height: 1.55; margin-top: 1.25rem; max-width: 36ch; }
+  .fc__meta { margin: 1.75rem 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1.5rem; max-width: 26rem; }
+  .fc__meta dt { font-size: var(--fs-caption); opacity: 0.68; }
+  .fc__meta dd { margin: 0.1rem 0 0; font-weight: 550; font-size: var(--fs-small); }
+  .fc__devices { position: relative; }
+  .fc__phone, .fc__back { position: absolute; }
+  .fc__desktop { position: relative; z-index: 1; }
+  .fc__phone { z-index: 2; }
+
+  /* A. Stage: deep project tint, words left, devices right, phone overlaps lower left. */
+  .fc--stage { background: var(--deep); color: var(--on-tint); }
+  .fc--stage .fc__text { grid-column: 1 / span 4; align-self: center; }
+  .fc--stage .fc__devices { grid-column: 5 / 13; margin-bottom: 8%; }
+  .fc--stage .fc__phone { width: 25%; left: -10%; bottom: -16%; }
+
+  /* B. Wall: project paper tone, oversized title the phone rises into, meta beneath. */
+  .fc--wall { background: var(--paper); color: var(--ink); }
+  .fc--wall .fc__text { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); }
+  .fc--wall .fc__title { grid-column: 1 / -1; font-size: clamp(4rem, 13.5vw, 14rem); line-height: 0.8; }
+  .fc--wall .fc__summary { grid-column: 1 / span 4; grid-row: 3; }
+  .fc--wall .fc__meta { grid-column: 9 / span 4; grid-row: 3; align-self: end; }
+  .fc--wall .fc__text { display: contents; }
+  .fc--wall .fc__title { grid-row: 1; }
+  .fc--wall .fc__devices { grid-column: 2 / 12; grid-row: 2; margin-top: -2%; }
+  .fc--wall .fc__desktop { width: 82%; }
+  .fc--wall .fc__phone { width: 21%; right: 3%; top: -24%; }
+  .fc--wall .fc__summary, .fc--wall .fc__meta { margin-top: 0; }
+  .fc--wall .fc__meta { border-top: 1px solid var(--accent); padding-top: 1rem; }
+
+  /* C. Spread: two-page layout. Devices on the left page, phone crosses the gutter. */
+  .fc--spread { background: var(--wall); color: var(--ink); }
+  .fc--spread .fc__grid { position: relative; }
+  .fc--spread .fc__grid::before { content: ''; position: absolute; left: 66.4%; top: -2rem; bottom: -2rem; width: 1px; background: var(--line); }
+  .fc--spread .fc__devices { grid-column: 1 / 8; grid-row: 1; margin-bottom: 6%; }
+  .fc--spread .fc__phone { width: 27%; right: -17%; bottom: -12%; }
+  .fc--spread .fc__text { grid-column: 9 / 13; grid-row: 1; align-self: end; padding-top: 30%; }
+  .fc--spread .fc__title { font-size: clamp(2.5rem, 1rem + 4vw, 5rem); color: var(--accent); }
+
+  /* D. Cinema: near-black, wide desktop, phone breaking the right edge, credits below. */
+  .fc--cinema { background: color-mix(in srgb, var(--deep) 45%, #0c0c0e); color: var(--on-tint); }
+  .fc--cinema .fc__devices { grid-column: 1 / 13; grid-row: 1; padding-right: 9%; }
+  .fc--cinema .fc__phone { width: 19%; right: 0; top: 18%; }
+  .fc--cinema .fc__text { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
+  .fc--cinema .fc__title { grid-column: 1 / span 5; }
+  .fc--cinema .fc__summary { grid-column: 6 / span 3; margin-top: 0.4rem; }
+  .fc--cinema .fc__meta { grid-column: 10 / span 3; margin-top: 0.4rem; grid-template-columns: 1fr; }
+
+  /* E. Layers: Feed in front of Links, phone in front of both. Shows the two views. */
+  .fc--layers { background: var(--paper); color: var(--ink); }
+  .fc--layers .fc__text { grid-column: 9 / 13; grid-row: 1; align-self: start; }
+  .fc--layers .fc__devices { grid-column: 1 / 9; grid-row: 1; padding: 9% 8% 0 4%; margin-bottom: 6%; }
+  .fc--layers .fc__back { width: 72%; left: 0; top: 0; opacity: 0.92; }
+  .fc--layers .fc__desktop { width: 86%; margin-left: auto; }
+  .fc--layers .fc__phone { width: 21%; right: 0; bottom: -10%; }
+
+  /* Tablet */
+  @media (max-width: 64rem) {
+    .fc__grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    .fc--stage .fc__text, .fc--spread .fc__text, .fc--layers .fc__text { grid-column: 1 / -1; grid-row: auto; padding-top: 0; }
+    .fc--stage .fc__devices, .fc--spread .fc__devices, .fc--layers .fc__devices, .fc--cinema .fc__devices, .fc--wall .fc__devices { grid-column: 1 / -1; grid-row: auto; }
+    .fc--spread .fc__grid::before { display: none; }
+    .fc--stage .fc__devices { margin-left: 8%; }
+    .fc--spread .fc__phone { right: -2%; }
+    .fc--layers .fc__phone { right: 0; }
+    .fc--wall .fc__summary { grid-column: 1 / span 4; }
+    .fc--wall .fc__meta { grid-column: 5 / span 4; }
+    .fc--cinema .fc__text { grid-template-columns: 1fr 1fr; }
+    .fc--cinema .fc__title { grid-column: 1 / -1; }
+    .fc--cinema .fc__summary { grid-column: 1; }
+    .fc--cinema .fc__meta { grid-column: 2; }
+  }
+
+  /* Phones: composed separately, not shrunk. Edge-to-edge desktops, bigger phones, short meta. */
+  @media (max-width: 40rem) {
+    .fc { padding-bottom: 5.5rem; }
+    .fc__grid { grid-template-columns: 1fr; row-gap: 2.25rem; }
+    .fc__grid > * { grid-column: 1 !important; grid-row: auto !important; }
+    .fc__title { font-size: clamp(2.6rem, 13vw, 3.6rem); }
+    .fc__meta { grid-template-columns: 1fr 1fr; }
+    .fc__devices { margin-inline: calc(-1 * var(--gutter)); padding: 0 !important; margin-bottom: 18% !important; }
+    .fc__devices :global(.dev--desktop) { border-radius: 0; }
+    .fc__desktop { width: 100% !important; }
+    .fc__phone { width: 42% !important; top: auto !important; bottom: -22% !important; left: auto !important; right: var(--gutter) !important; }
+    .fc--stage .fc__phone, .fc--layers .fc__phone { left: var(--gutter) !important; right: auto !important; }
+    .fc__back { display: none; }
+    .fc--wall .fc__title { font-size: clamp(3.6rem, 21vw, 6rem); }
+    .fc--wall .fc__devices { margin-top: 0; order: 2; }
+    .fc--wall .fc__text { display: contents; }
+    .fc--cinema .fc__text, .fc--wall .fc__text { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+    .fc--cinema .fc__title, .fc--cinema .fc__summary, .fc--cinema .fc__meta { grid-column: 1; }
+    .fc--cinema .fc__meta { grid-template-columns: 1fr 1fr; }
+    .fc--spread .fc__title { font-size: clamp(2.6rem, 13vw, 3.6rem); }
+    .fc--wall .fc__text > *, .fc--cinema .fc__text > * { grid-column: 1 !important; grid-row: auto !important; }
+  }
+</style>

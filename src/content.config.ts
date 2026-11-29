@@ -151,4 +151,41 @@ const archive = defineCollection({
       }),
 });
 
-export const collections = { projects, storefronts, archive };
+/**
+ * Design lab storefronts (prototype only, /design-lab). Separate from the live
+ * storefront library so the prototype can't change the existing pages.
+ * Each storefront can have several views (links, feed, shop...) per device.
+ */
+const labStorefronts = defineCollection({
+  loader: file('src/content/lab-storefronts.yaml'),
+  schema: ({ image }) =>
+    z.object({
+      label: z.string(),
+      category: z.enum(['creator', 'realtor', 'podcaster', 'influencer', 'business', 'other']),
+      niche: z.string(),
+      work: z.enum(['built', 'optimised', 'built-and-optimised']),
+      summary: z.string().optional(),
+      client: z.string().optional(),
+      clientNamed: z.boolean().default(false),
+      status: assetStatus,
+      cleared: z.boolean().default(false),
+      featured: z.boolean().default(false),
+      order: z.number().default(99),
+      // Manual colour override. Wins over extracted colours when present.
+      palette: z.object({ deep: z.string(), accent: z.string(), paper: z.string() }).partial().optional(),
+      // Image used for automatic colour extraction (path inside src/assets).
+      extractFrom: z.string().optional(),
+      views: z
+        .array(
+          z.object({
+            view: z.string(), // links, feed, shop...
+            device: z.enum(['desktop', 'mobile']),
+            image: image(),
+            alt: z.string(),
+          }),
+        )
+        .default([]),
+    }),
+});
+
+export const collections = { projects, storefronts, archive, labStorefronts };

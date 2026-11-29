@@ -101,3 +101,17 @@ Preview project settings: production branch `redesign`, build command
 
 When everything is approved, the live project's build settings change to
 build command `npm run build` and output directory `dist`, and `redesign` merges into `main`.
+
+## Design lab (prototype)
+
+`/design-lab` is an isolated art-direction prototype. It exists **only in preview builds**:
+a production build generates no page there and the sitemap never lists it.
+
+- Data: `src/content/lab-storefronts.yaml` (separate from the live storefront library)
+- Screenshots: `src/assets/lab/`
+- Components: `src/components/lab/`
+- Colour: `src/lib/palette.ts` extracts colours from `extractFrom`, a manual `palette` wins,
+  and contrast ratios are checked at build time
+
+To swap in another storefront, add its screenshots to `src/assets/lab/` and point an
+entry's `views` at them. Each entry can have any views (links, feed, shop...) per device.
