@@ -1,149 +1,162 @@
-# Storefront library
+# Storefront library: the one source for every storefront on the site.
 #
-# One entry per storefront. Fill it in gradually: the layout never needs to change.
-# Aim for a curated 10 to 15. The client types below are a suggested mix, not real
-# assignments, so change them freely as you choose real examples.
-#
-# To turn a placeholder into a real storefront:
-#   1. Put the capture in src/assets/storefronts/ (e.g. storefront-01.png)
-#   2. Set status to original, approved-public or anonymised
-#   3. Add image, alt and captured
-#   4. Set cleared: true once permission is confirmed
-#   5. Only set clientNamed: true (and add client/url) if the client agreed to be named
-#
+# Every storefront is built from scratch (work: built-from-scratch is the default).
+# laterWork records follow-on revisions or updates, e.g. "Later revisions and updates".
+# featured: true puts it in the homepage rail and the flagship strip.
+# showcase: true gives it a large desktop + phone composition on the storefront page.
+# Each storefront can have any number of views (links, feed, shop...) per device.
 # Production shows an entry only when status is not placeholder AND cleared is true.
-#
-# Example of a finished entry:
-# - id: sf-01
-#   label: Lifestyle creator storefront
-#   clientType: creator
-#   work: built
-#   style: editorial
-#   status: approved-public
-#   cleared: true
-#   homepage: true
-#   order: 1
-#   image: ../assets/storefronts/storefront-01.png
-#   full: ../assets/storefronts/storefront-01-full.png
-#   alt: Storefront for a lifestyle creator with featured products and a booking button
-#   captured: Dec 2026
 
 - id: sf-01
-  label: Creator storefront, slot 01
-  clientType: creator
-  work: built
-  status: placeholder
-  homepage: true
+  label: Creator storefront
+  name: darlaclaire
+  category: creator
+  niche: lifestyle   # working label from the screenshots; confirm
+  status: original
+  # NOT LAUNCH-CLEARED: these files appear to have passed through an image tool.
+  # Replace them with original browser captures, then set cleared: true.
+  cleared: false
+  note: Verify original browser captures before launch. Current files are ChatGPT-exported copies.
+  featured: true
+  showcase: true
   order: 1
+  extractFrom: lab/creator-01-desktop-links.png
+  views:
+    - view: links
+      device: desktop
+      image: ../assets/lab/creator-01-desktop-links.png
+      alt: Creator storefront on desktop, Links view. Cover photo, profile picture, social icons, Subscribe and Message Me buttons, link banners, a YouTube video and a video series.
+    - view: feed
+      device: desktop
+      image: ../assets/lab/creator-01-desktop-feed.png
+      alt: Creator storefront on desktop, Feed view. Profile header above a subscriber post with a photo, likes, comments and a Send Tip button.
+    - view: links
+      device: mobile
+      image: ../assets/lab/creator-01-mobile-links.png
+      alt: Creator storefront on mobile, Links view, showing the full page from cover photo to footer.
 
 - id: sf-02
-  label: Realtor storefront, slot 02
-  clientType: realtor
-  work: built
+  label: Influencer storefront, slot 02
+  category: influencer
+  niche: fashion
   status: placeholder
-  homepage: true
+  featured: true
+  showcase: true
   order: 2
 
 - id: sf-03
-  label: Podcaster storefront, slot 03
-  clientType: podcaster
-  work: built
+  label: Real estate storefront, slot 03
+  category: real-estate
+  niche: luxury homes
   status: placeholder
-  homepage: true
+  featured: true
+  showcase: true
   order: 3
 
 - id: sf-04
-  label: Creator storefront, slot 04
-  clientType: creator
-  work: optimised
+  label: Podcaster storefront, slot 04
+  category: podcaster
+  niche: business
   status: placeholder
-  homepage: true
+  featured: true
+  showcase: false
   order: 4
 
 - id: sf-05
-  label: Realtor storefront, slot 05
-  clientType: realtor
-  work: built
+  label: Actor storefront, slot 05
+  category: actor
+  niche: entertainment
   status: placeholder
-  homepage: true
+  featured: true
+  showcase: false
   order: 5
 
 - id: sf-06
-  label: Influencer storefront, slot 06
-  clientType: influencer
-  work: built
+  label: Author storefront, slot 06
+  category: author
+  niche: books
   status: placeholder
-  homepage: true
+  featured: true
+  showcase: false
   order: 6
 
 - id: sf-07
-  label: Business storefront, slot 07
-  clientType: business
-  work: built
+  label: Celebrity storefront, slot 07
+  category: celebrity
+  niche: beauty
   status: placeholder
-  homepage: true
+  featured: true
+  showcase: false
   order: 7
 
 - id: sf-08
-  label: Creator storefront, slot 08
-  clientType: creator
-  work: built
+  label: Gamer storefront, slot 08
+  category: gamer
+  niche: gaming
   status: placeholder
-  homepage: true
+  featured: true
+  showcase: false
   order: 8
 
 - id: sf-09
-  label: Realtor storefront, slot 09
-  clientType: realtor
-  work: optimised
+  label: Business storefront, slot 09
+  category: business
+  niche: food and drink
   status: placeholder
-  homepage: true
+  featured: false
+  showcase: false
   order: 9
 
 - id: sf-10
-  label: Podcaster storefront, slot 10
-  clientType: podcaster
-  work: optimised
+  label: Creator storefront, slot 10
+  category: creator
+  niche: fitness
   status: placeholder
-  homepage: true
+  featured: false
+  showcase: false
   order: 10
 
 - id: sf-11
-  label: Creator storefront, slot 11
-  clientType: creator
-  work: built-and-optimised
+  label: Real estate storefront, slot 11
+  category: real-estate
+  niche: family homes
   status: placeholder
-  homepage: false
+  featured: false
+  showcase: false
   order: 11
 
 - id: sf-12
-  label: Realtor storefront, slot 12
-  clientType: realtor
-  work: built
+  label: Influencer storefront, slot 12
+  category: influencer
+  niche: travel
   status: placeholder
-  homepage: false
+  featured: false
+  showcase: false
   order: 12
 
 - id: sf-13
-  label: Influencer storefront, slot 13
-  clientType: influencer
-  work: optimised
+  label: Podcaster storefront, slot 13
+  category: podcaster
+  niche: wellness
   status: placeholder
-  homepage: false
+  featured: false
+  showcase: false
   order: 13
 
 - id: sf-14
   label: Business storefront, slot 14
-  clientType: business
-  work: optimised
+  category: business
+  niche: retail
   status: placeholder
-  homepage: false
+  featured: false
+  showcase: false
   order: 14
 
 - id: sf-15
-  label: Other storefront, slot 15
-  clientType: other
-  work: built
+  label: Creator storefront, slot 15
+  category: creator
+  niche: comedy
   status: placeholder
-  homepage: false
+  featured: false
+  showcase: false
   order: 15

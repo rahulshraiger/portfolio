@@ -1,0 +1,12 @@
+---
+// A title with hand-set line breaks for desktop and phones (| marks a break).
+// Screen readers get the plain title once.
+interface Props { text: string; breaks?: { desktop?: string; mobile?: string }; as?: 'h1' | 'h2' | 'h3' | 'p' | 'span'; class?: string; id?: string }
+const { text, breaks, as: Tag = 'h2', class: cls, id } = Astro.props;
+const lines = (s?: string) => (s ?? text).split('|');
+---
+<Tag class:list={['bt', cls]} id={id}>
+  <span class="sr-only">{text}</span>
+  <span class="bt__d" aria-hidden="true">{lines(breaks?.desktop).map((l, i) => <>{i > 0 && <br />}{l}</>)}</span>
+  <span class="bt__m" aria-hidden="true">{lines(breaks?.mobile ?? breaks?.desktop).map((l, i) => <>{i > 0 && <br />}{l}</>)}</span>
+</Tag>

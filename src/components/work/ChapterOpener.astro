@@ -1,0 +1,75 @@
+---
+// Editorial title spread that opens each Work chapter. Same system, four materials.
+import type { Chapter } from '../../config/chapters';
+interface Props { chapter: Chapter; tints?: string[]; years?: string }
+const { chapter, tints = [], years } = Astro.props;
+const num = String(chapter.n).padStart(2, '0');
+const breaksM = chapter.titleMobile.split('|');
+---
+<header class:list={['co', `co--${chapter.identity}`]} id={chapter.id} aria-labelledby={`${chapter.id}-t`}>
+  <div class="co__inner frame">
+    <p class="co__num" aria-hidden="true">{num}</p>
+    <div class="co__body">
+      <h2 class="co__title" id={`${chapter.id}-t`}>
+        <span class="sr-only">Chapter {chapter.n}: {chapter.title}</span>
+        <span aria-hidden="true" class="co__select">
+          <span class="bt__d">{chapter.title}</span>
+          <span class="bt__m">{breaksM.map((l, i) => <>{i > 0 && <br />}{l}</>)}</span>
+          {chapter.identity === 'interface' && <><i class="h h1"></i><i class="h h2"></i><i class="h h3"></i><i class="h h4"></i></>}
+        </span>
+      </h2>
+      <p class="co__dek">{chapter.dek}</p>
+      {chapter.identity === 'screens' && tints.length > 0 && (
+        <ul class="co__chips" role="list" aria-hidden="true">{tints.map((t) => <li style={`background: ${t}`}></li>)}</ul>
+      )}
+      {chapter.identity === 'archive' && years && <p class="co__years">{years}</p>}
+    </div>
+    {chapter.identity === 'data' && <div class="co__axis" aria-hidden="true">{Array.from({ length: 13 }).map(() => <i></i>)}</div>}
+  </div>
+</header>
+
+<style>
+  .co { padding-block: var(--space-chapter) calc(var(--space-chapter) * 0.6); position: relative; }
+  .co__inner { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: end; position: relative; }
+  .co__num {
+    grid-column: 1 / span 4; font-weight: 200; font-stretch: 62%; font-size: var(--fs-numeral);
+    line-height: 0.78; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+  }
+  .co__body { grid-column: 5 / -1; display: grid; gap: 1.25rem; padding-bottom: 0.4rem; }
+  .co__title { font-weight: 760; font-stretch: 66%; font-size: var(--fs-opener); line-height: var(--lh-display); letter-spacing: -0.016em; }
+  .co__select { position: relative; display: inline-block; }
+  .co__dek { font-family: var(--serif); font-size: var(--fs-lede); line-height: 1.3; max-width: 36ch; }
+  .co__chips { display: flex; gap: 0.5rem; margin: 0.5rem 0 0; }
+  .co__chips li { width: 2.75rem; height: 0.5rem; border-radius: 1px; }
+  .co__years { font-size: var(--fs-small); letter-spacing: 0.01em; opacity: 0.7; }
+
+  /* 01 Screens: dark, the project colours as a quiet signature */
+  .co--screens { background: var(--ch-screens-bg); color: var(--on-tint); }
+  .co--screens .co__num { color: rgb(244 244 241 / 0.5); }
+  /* 02 Interface: selection handles around the title, in cobalt */
+  .co--interface { background: var(--ch-interface-bg); }
+  .co--interface .co__num { color: var(--cobalt); }
+  .co--interface .co__select { outline: 1px solid var(--cobalt); outline-offset: 0.12em; }
+  .co--interface .h { position: absolute; width: 9px; height: 9px; background: var(--wall); border: 1px solid var(--cobalt); }
+  .co--interface .h1 { top: calc(-0.12em - 4.5px); left: calc(-0.12em - 4.5px); } .co--interface .h2 { top: calc(-0.12em - 4.5px); right: calc(-0.12em - 4.5px); }
+  .co--interface .h3 { bottom: calc(-0.12em - 4.5px); left: calc(-0.12em - 4.5px); } .co--interface .h4 { bottom: calc(-0.12em - 4.5px); right: calc(-0.12em - 4.5px); }
+  /* 03 Data: graph paper and an axis */
+  .co--data { background-color: var(--ch-data-bg);
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 100% 2rem, 2rem 100%; background-position: 0 -1px; }
+  .co--data .co__num { font-weight: 300; }
+  .co__axis { grid-column: 1 / -1; display: flex; justify-content: space-between; border-top: 1.5px solid var(--ink); margin-top: 2.5rem; }
+  .co__axis i { width: 1px; height: 0.6rem; background: var(--ink); }
+  /* 04 Archive: warmer paper, a printed feel */
+  .co--archive { background: var(--ch-archive-bg); }
+  .co--archive .co__num { font-weight: 300; color: #8a6f5a; }
+
+  @media (max-width: 63.99rem) {
+    .co__inner { grid-template-columns: 1fr; row-gap: 1.25rem; }
+    .co__num, .co__body { grid-column: 1; }
+  }
+  @media (max-width: 39.99rem) {
+    .co__dek { font-size: 1.1875rem; }
+    .co__chips li { width: 2rem; }
+  }
+</style>

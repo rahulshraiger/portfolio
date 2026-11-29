@@ -1,6 +1,6 @@
 // Release guard: a production build fails if any page still contains
 // placeholder media, preview-only notes, or draft content markers.
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,6 +38,23 @@ export default function releaseGuard({ preview }) {
             'Release blocked. Pending or preview-only content found:\n' + problems.join('\n'),
           );
         }
+
+        // Unused images never ship. Astro copies every image referenced in content files,
+        // including uncleared ones, so delete any image that no page, style or script uses.
+        const assetsDir = join(root, '_astro');
+        const textFiles = [...(await htmlFiles(root))];
+        for (const entry of await readdir(assetsDir).catch(() => [])) {
+          if (/\.(css|js)$/.test(entry)) textFiles.push(join(assetsDir, entry));
+        }
+        const corpus = (await Promise.all(textFiles.map((f) => readFile(f, 'utf8')))).join('\n');
+        let removed = 0;
+        for (const entry of await readdir(assetsDir).catch(() => [])) {
+          if (/\.(png|jpe?g|webp|avif|gif|svg)$/i.test(entry) && !corpus.includes(entry)) {
+            await unlink(join(assetsDir, entry));
+            removed++;
+          }
+        }
+        if (removed) logger.info(`Removed ${removed} unused image file(s) from the release.`);
         logger.info('Release guard passed: no placeholders or preview-only content in the build.');
       },
     },

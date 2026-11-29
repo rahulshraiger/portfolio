@@ -21,9 +21,10 @@ const person = {
   name: site.name,
   alternateName: site.legalName,
   jobTitle: site.title,
-  worksFor: { '@type': 'Organization', name: site.company, parentOrganization: { '@type': 'Organization', name: 'CommentSold' } },
+  worksFor: [{ '@type': 'Organization', name: 'Pop.Store' }, { '@type': 'Organization', name: 'CommentSold' }],
+  homeLocation: { '@type': 'Country', name: site.location },
   url: site.url,
-  sameAs: [site.links.linkedin, site.links.youtube],
+  sameAs: [site.links.linkedin, site.links.youtube, site.links.behance],
 };
 ---
 <!doctype html>

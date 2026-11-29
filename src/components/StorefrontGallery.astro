@@ -1,18 +1,18 @@
 ---
 import StorefrontCard from './StorefrontCard.astro';
 import { site } from '../config/site';
-import { getStorefronts, clientTypeLabels, workLabels } from '../lib/library';
+import { getStorefronts, categoryLabels } from '../lib/library';
 import { isPreview } from '../lib/mode';
 interface Props { heading?: string }
 const { heading = 'Storefronts' } = Astro.props;
 const items = await getStorefronts();
-const clientCounts = Object.entries(clientTypeLabels)
-  .map(([id, label]) => ({ id, label, n: items.filter((i) => i.data.clientType === id).length }))
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const clientCounts = Object.entries(categoryLabels)
+  .map(([id, label]) => ({ id, label, n: items.filter((i) => i.data.category === id).length }))
   .filter((c) => c.n > 0);
-const workCounts = Object.entries(workLabels)
-  .map(([id, label]) => ({ id, label, n: items.filter((i) => i.data.work === id).length }))
-  .filter((c) => c.n > 0);
-const total = site.storefrontTotal.verified ? `${site.storefrontTotal.label} built and optimised, a curated ${items.length} shown here.` : null;
+const workCounts = [...new Set(items.map((i) => i.data.niche))].sort()
+  .map((id) => ({ id, label: cap(id), n: items.filter((i) => i.data.niche === id).length }));
+const total = site.storefrontTotal.verified ? `${site.storefrontTotal.label} built from scratch. A curated ${items.length} shown here.` : null;
 ---
 {items.length > 0 && (
   <section class="sfg frame" data-sfg aria-labelledby="sfg-title">
@@ -21,19 +21,19 @@ const total = site.storefrontTotal.verified ? `${site.storefrontTotal.label} bui
       {total && <p class="meta">{total}</p>}
       {isPreview && (
         <p class="meta" data-preview-only>
-          {items.length} slots. Client types and built or optimised labels are a suggested mix for testing filters, not real assignments. Edit src/content/storefronts.yaml.
+          {items.length} entries. Placeholder categories and niches are a suggested mix for testing filters. Edit src/content/storefronts.yaml.
         </p>
       )}
     </div>
     <div class="sfg__filters">
-      <div role="group" aria-label="Filter by client type">
-        <button type="button" aria-pressed="true" data-f="client" data-v="all">All clients <span class="n">{items.length}</span></button>
-        {clientCounts.map((c) => <button type="button" aria-pressed="false" data-f="client" data-v={c.id}>{c.label} <span class="n">{c.n}</span></button>)}
+      <div role="group" aria-label="Filter by category">
+        <button type="button" aria-pressed="true" data-f="category" data-v="all">All categories <span class="n">{items.length}</span></button>
+        {clientCounts.map((c) => <button type="button" aria-pressed="false" data-f="category" data-v={c.id}>{c.label} <span class="n">{c.n}</span></button>)}
       </div>
       {workCounts.length > 1 && (
-        <div role="group" aria-label="Filter by type of work">
-          <button type="button" aria-pressed="true" data-f="work" data-v="all">All work</button>
-          {workCounts.map((c) => <button type="button" aria-pressed="false" data-f="work" data-v={c.id}>{c.label}</button>)}
+        <div role="group" aria-label="Filter by niche">
+          <button type="button" aria-pressed="true" data-f="niche" data-v="all">All niches</button>
+          {workCounts.map((c) => <button type="button" aria-pressed="false" data-f="niche" data-v={c.id}>{c.label}</button>)}
         </div>
       )}
     </div>
@@ -87,12 +87,12 @@ const total = site.storefrontTotal.verified ? `${site.storefrontTotal.label} bui
   document.querySelectorAll<HTMLElement>('[data-sfg]').forEach((root) => {
     const items = [...root.querySelectorAll<HTMLElement>('.sfg__item')];
     const status = root.querySelector<HTMLElement>('[data-status]')!;
-    const state: Record<string, string> = { client: 'all', work: 'all' };
+    const state: Record<string, string> = { category: 'all', niche: 'all' };
     const apply = () => {
       let n = 0;
       for (const it of items) {
         const f = it.querySelector<HTMLElement>('.sf')!;
-        const ok = (state.client === 'all' || f.dataset.client === state.client) && (state.work === 'all' || f.dataset.work === state.work);
+        const ok = (state.category === 'all' || f.dataset.category === state.category) && (state.niche === 'all' || f.dataset.niche === state.niche);
         it.hidden = !ok;
         if (ok) n++;
       }

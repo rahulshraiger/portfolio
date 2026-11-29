@@ -53,3 +53,59 @@
     --dur-slow: 0ms;
   }
 }
+
+/* ── Stage 1 foundation ──────────────────────────────────────────────
+   Separate type scales per device class instead of one fluid curve.
+   Phone first; tablet from 40rem; desktop from 64rem. */
+:root {
+  --fs-hero: min(22vw, 7.5rem);          /* Rahul / Shraiger on two lines */
+  --fs-numeral: 5.5rem;                  /* chapter numerals, thin */
+  --fs-opener: min(12.5vw, 3.25rem);     /* chapter titles */
+  --fs-card-flagship: min(15vw, 4rem);
+  --fs-card-major: min(11vw, 2.75rem);
+  --fs-card-standard: min(10vw, 2.375rem);
+  --fs-card-brief: 1.75rem;
+  --fs-mega: min(38vw, 10rem);           /* 431+ */
+  --fs-caption: 0.9375rem;               /* metadata lifted to 15px on phones */
+  --lh-display: 0.88;
+  --wdth-hero: 66%;
+  --space-chapter: 4.5rem;
+  --space-card: 3.5rem;
+}
+@media (min-width: 40rem) {
+  :root {
+    --fs-hero: 13vw;
+    --fs-numeral: 8rem;
+    --fs-opener: 4.25rem;
+    --fs-card-flagship: 5.25rem;
+    --fs-card-major: 3.5rem;
+    --fs-card-standard: 2.75rem;
+    --fs-card-brief: 2rem;
+    --fs-mega: 12rem;
+    --fs-caption: 0.875rem;
+    --space-chapter: 6.5rem;
+    --space-card: 4.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --fs-hero: min(12.6vw, 15rem);       /* one line on desktop */
+    --fs-numeral: min(15vw, 15rem);
+    --fs-opener: clamp(4.5rem, 6.2vw, 7.25rem);
+    --fs-card-flagship: clamp(5.5rem, 7vw, 8rem);
+    --fs-card-major: clamp(3.25rem, 4.2vw, 4.75rem);
+    --fs-card-standard: clamp(2.5rem, 3vw, 3.25rem);
+    --fs-card-brief: 2.25rem;
+    --fs-mega: min(17vw, 17rem);
+    --space-chapter: 9rem;
+    --space-card: 5.5rem;
+  }
+}
+
+/* Chapter materials: one system, four characters. */
+:root {
+  --ch-screens-bg: #1a1c22;
+  --ch-interface-bg: var(--wall);
+  --ch-data-bg: #f3f3f0;
+  --ch-archive-bg: #eee7de;
+}

@@ -8,3 +8,7 @@
 /portfolio-details.html /work/          301
 /contact.html          /contact/        301
 /starter-page.html     /                301
+# Renamed case studies
+/work/neighbourhood-guides/   /work/guides/        301
+/work/real-estate-concierge/  /work/concierge/     301
+/work/product-evaluation/     /work/platform-evaluation/ 301

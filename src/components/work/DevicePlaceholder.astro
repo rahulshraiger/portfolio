@@ -1,0 +1,24 @@
+---
+// A device frame awaiting its real capture. Same proportions as the real frames.
+interface Props { device: 'desktop' | 'phone'; label: string }
+const { device, label } = Astro.props;
+---
+{device === 'desktop' ? (
+  <figure class="dev dev--desktop dph" data-placeholder role="img" aria-label={`Placeholder awaiting upload: ${label}`}>
+    <div class="dev__chrome" aria-hidden="true"><span class="dev__dots"><i></i><i></i><i></i></span><span class="dev__url">pop.store</span></div>
+    <div class="dev__screen dph__screen" style="aspect-ratio: 1.6"><span class="ph__tag">Awaiting upload</span><span>{label}</span></div>
+  </figure>
+) : (
+  <figure class="dev dev--phone dph" data-placeholder role="img" aria-label={`Placeholder awaiting upload: ${label}`}>
+    <div class="dev__screen dph__screen"><span class="ph__tag">Awaiting upload</span><span>{label}</span></div>
+  </figure>
+)}
+<style>
+  .dph__screen {
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.25rem; text-align: center; padding: 1rem;
+    font-size: var(--fs-caption); color: var(--graphite); line-height: 1.35;
+    background-color: #e4e5df; background-image: repeating-linear-gradient(135deg, transparent 0 11px, rgb(28 31 38 / 0.06) 11px 12px);
+  }
+  .dph__screen :global(.ph__tag), .dph__screen .ph__tag { align-self: center; }
+  .dev--phone .dph__screen { font-size: 0.75rem; padding: 0.6rem; }
+</style>

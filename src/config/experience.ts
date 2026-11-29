@@ -3,7 +3,7 @@
 // and shown in preview builds only.
 export const experience = [
   {
-    organisation: 'CommentSold / Pop.Store',
+    organisation: 'Pop.Store | CommentSold',
     roles: [
       { title: 'Customer Marketing & Ambassador Lead', period: 'Oct 2026 to present', place: 'Remote' },
       { title: 'Customer Marketing Specialist', period: 'Feb 2026 to Oct 2026', place: 'Remote' },
@@ -28,5 +28,5 @@ export const experienceNotes = [
   'Viral Fission: LinkedIn says Intern, Mumbai, to Aug 2023. The old site said part time, remote, to Sep 2023.',
   'The Fern: LinkedIn says Customer Experience & Operations. The old site said Front Desk Associate.',
   'YouTube: LinkedIn lists Jun 2020 to Jan 2023, but the channel is still live. Confirm how you want this shown, or remove it from Experience and keep it in the Archive only.',
-  'Location: your LinkedIn still says New York, United States, while this site says India / Remote.',
+  'Location: your LinkedIn still says New York, United States, while this site says India.',
 ];

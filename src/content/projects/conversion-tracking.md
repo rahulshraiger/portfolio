@@ -1,30 +1,35 @@
 ---
-title: Complimentary profile conversion tracking
-summary: How I tracked complimentary profile offers through to paid plans, so the team could see what was converting and what wasn’t.
+title: Conversion Tracking & Reporting
+titleBreaks: { desktop: 'Conversion Tracking|& Reporting', mobile: 'Conversion|Tracking &|Reporting' }
+summary: A daily sign-up tracker I initiated and managed, with weekly and monthly reporting on conversions, cancellations and plans.
+chapter: 3
+weight: major
+template: data
 status: draft
 visibility: pending
-format: method
-order: 6
+order: 8
 year: '2026'
-organisation: Pop.Store
+organisation: Pop.Store | CommentSold
 roles:
-  - title: Customer Marketing Specialist
-    period: Feb 2026 to Oct 2026
-categories: [product]
+  - { title: Customer Marketing Specialist, period: Feb 2026 to Oct 2026 }
+categories: [growth]
 disciplines: [customer-marketing]
-tint: '#22303F'
+palette: { hue: 240 }
 myContribution:
-  - Created tracking for complimentary profile offers and free-to-paid conversion.
-  - Monitored conversion rate, cancellation rate, plan comparisons and onboarding cohorts.
+  - Initiated and managed a daily sign-up tracker for real estate subscriptions, recording plan, sign-up date, trial status, and conversion or cancellation.
+  - Monitored trial-to-paid conversions and cancellations, and compared plans.
+  - Prepared weekly reports and monthly comparisons for my manager.
+  - Used the tracker to check eligible Pro and Star clients received their concierge builds, which helped identify missed builds.
+  - Proposed a tracker for free profiles offered to larger creators. It was approved.
 blocks:
-  - type: list
-    heading: What the tracking looked at
-    items:
-      - Conversion from complimentary to paid plans
-      - Cancellation rate
-      - Plan comparisons
-      - Onboarding cohorts
+  - type: chart
+    heading: Trial-to-paid conversion by week
+    kind: bars
+    caption: Figures withheld until publication is approved.
+  - type: chart
+    heading: Plan comparison
+    kind: table
+    caption: Figures withheld until publication is approved.
 todo:
-  - Needs employer clearance even as a method-only write-up. No figures, dashboards or internal screenshots.
-  - Confirm the complimentary profile offer is publicly known.
+  - Get permission to publish any figures. The 75% September rate and the 100% week need their period, sample size and calculation confirmed first.
 ---

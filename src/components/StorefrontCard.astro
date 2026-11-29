@@ -1,47 +1,46 @@
 ---
-// One storefront in a phone frame: a real capture, or (preview only) a labelled placeholder.
-import { Picture, getImage } from 'astro:assets';
+// One storefront in a phone frame (or desktop frame if no mobile view yet),
+// or, in preview only, a labelled placeholder.
+import DevicePhone from './lab/DevicePhone.astro';
+import DeviceDesktop from './lab/DeviceDesktop.astro';
 import type { Storefront } from '../lib/library';
-import { clientTypeLabels, workLabels } from '../lib/library';
+import { categoryLabels, storefrontWorkLabels } from '../lib/library';
+import { isPreview } from '../lib/mode';
 interface Props { entry: Storefront; sizes?: string }
-const { entry, sizes = '(min-width: 64rem) 18vw, (min-width: 40rem) 30vw, 45vw' } = Astro.props;
+const { entry, sizes = '(min-width: 64rem) 18vw, 60vw' } = Astro.props;
 const d = entry.data;
-const real = d.status !== 'placeholder' && d.image;
-const full = real && d.full ? await getImage({ src: d.full, width: 900, format: 'webp' }) : null;
-const typeLine = `${clientTypeLabels[d.clientType]}. ${workLabels[d.work]}${d.style ? `. ${d.style}` : ''}.`;
-const name = d.clientNamed && d.client ? d.client : null;
+const real = d.status !== 'placeholder' && d.views.length > 0;
+const view = d.views.find((v) => v.device === 'mobile') ?? d.views[0];
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 ---
-<figure class="sf" data-client={d.clientType} data-work={d.work}>
-  <div class="phone">
-    <div class="media media--phone">
-      {real ? (
-        full ? (
-          <button type="button" class="sf__open" data-full={full.src} data-alt={d.alt} aria-label={`View the full page: ${d.alt}`}>
-            <Picture src={d.image!} alt={d.alt!} formats={['avif', 'webp']} sizes={sizes} loading="lazy" />
-          </button>
-        ) : (
-          <Picture src={d.image!} alt={d.alt!} formats={['avif', 'webp']} sizes={sizes} loading="lazy" />
-        )
-      ) : (
-        <div class="ph" data-placeholder role="img" aria-label={`Placeholder awaiting upload: ${d.label}`}>
-          <span class="ph__tag">Awaiting upload</span>
-          <span class="ph__label">{d.label}</span>
-        </div>
-      )}
+<figure class="sf" data-category={d.category} data-niche={d.niche}>
+  {real && view ? (
+    view.device === 'mobile'
+      ? <DevicePhone image={view.image} alt={view.alt} sizes={sizes} />
+      : <DeviceDesktop image={view.image} alt={view.alt} sizes={sizes} />
+  ) : (
+    <div class="sf__ph" data-placeholder role="img" aria-label={`Placeholder awaiting upload: ${d.label}`}>
+      <div class="sf__phscreen"><span class="ph__tag">Awaiting upload</span><span>{d.label}</span></div>
     </div>
-  </div>
+  )}
   <figcaption class="sf__cap">
-    {name && <span class="sf__name">{name}</span>}
-    <span>{typeLine}</span>
-    {d.status === 'anonymised' && real && <span>Anonymised.</span>}
-    {d.captured && real && <span>Captured {d.captured}.</span>}
-    {name && d.url && real && <a class="text-link" href={d.url}>View live<span class="sr-only">: {name}</span></a>}
+    <span class="sf__name">{real && d.name ? d.name : d.label}</span>
+    <span>{categoryLabels[d.category]}. {cap(d.niche)}.</span>
+    <span>{storefrontWorkLabels[d.work]}.{d.laterWork ? ` ${d.laterWork}.` : ''}</span>
+    {isPreview && real && !d.cleared && <span class="sf__flag" data-preview-only>Not launch-cleared</span>}
   </figcaption>
 </figure>
 
 <style>
-  .sf__open { all: unset; display: block; width: 100%; height: 100%; cursor: zoom-in; }
-  .sf__open:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
-  .sf__cap { margin-top: 0.7rem; display: grid; gap: 0.1rem; font-size: var(--fs-caption); color: var(--graphite); line-height: 1.4; }
-  .sf__name { color: var(--ink); font-weight: 600; }
+  .sf__ph { padding: 6px; border-radius: 1.9rem; border: 1px solid var(--line); background: var(--paper); }
+  .sf__phscreen {
+    aspect-ratio: 9 / 19.5; border-radius: 1.5rem; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.25rem;
+    text-align: center; padding: 1rem; font-size: var(--fs-caption); color: var(--graphite);
+    background-color: #e2e3dd; background-image: repeating-linear-gradient(135deg, transparent 0 11px, rgb(28 31 38 / 0.06) 11px 12px);
+  }
+  .sf__cap { margin-top: 0.8rem; display: grid; gap: 0.1rem; font-size: var(--fs-caption); color: var(--graphite); line-height: 1.4; }
+  .sf__name { color: var(--ink); font-weight: 600; font-size: var(--fs-small); }
+  .sf__flag { justify-self: start; margin-top: 0.3rem; font-size: 0.8125rem; font-weight: 600; color: #fff; background: #b3261e; padding: 0.1rem 0.5rem; border-radius: 999px; }
+  :global(.on-tint) .sf__name { color: var(--on-tint); }
+  :global(.on-tint) .sf__cap { color: var(--on-tint-soft); }
 </style>

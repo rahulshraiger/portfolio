@@ -1,0 +1,200 @@
+---
+// Stage 1 review: the design foundation and a representative Chapter 01 composition.
+// Preview builds only, at /design-lab/foundation/.
+import Base from '../../layouts/Base.astro';
+import BreakTitle from '../../components/BreakTitle.astro';
+import ChapterOpener from '../../components/work/ChapterOpener.astro';
+import FlagshipCard from '../../components/work/FlagshipCard.astro';
+import WorkCard from '../../components/work/WorkCard.astro';
+import '../../components/lab/devices.css';
+import { getCollection } from 'astro:content';
+import { chapters } from '../../config/chapters';
+import { site } from '../../config/site';
+import { projectPalette } from '../../lib/project-palette';
+import { bandsFor, toOklch, contrast } from '../../lib/palette';
+
+export async function getStaticPaths() {
+  const preview = process.env.PORTFOLIO_PREVIEW === 'true' || import.meta.env.DEV;
+  return preview ? [{ params: { lab: 'design-lab' } }] : [];
+}
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const palettes = Object.fromEntries(await Promise.all(projects.map(async (p) => [p.id, await projectPalette(p)])));
+const byChapter = (n: number) => projects.filter((p) => p.data.chapter === n);
+const flagship = projects.find((p) => p.data.weight === 'flagship')!;
+const vidcon = projects.find((p) => p.id === 'vidcon-anaheim-2026')!;
+const guides = projects.find((p) => p.id === 'guides')!;
+
+const testColours = ['#ff2bd6', '#a6ff00', '#1f4bff', '#d9a400', '#6b4f3a'].map((hex) => {
+  const o = toOklch(hex); const b = bandsFor(o.H, o.C);
+  return { hex, ...b, ok: contrast('#f4f4f1', b.deep) >= 7 && contrast('#1c1f26', b.paper) >= 7 && contrast(b.accent, b.paper) >= 3 };
+});
+
+const typeSpecs = [
+  { role: 'Hero name', cls: 'ts-hero', sample: 'Rahul|Shraiger', phone: '22vw, 2 lines', tablet: '13vw', desktop: '12.6vw, 1 line' },
+  { role: 'Chapter numeral', cls: 'ts-num', sample: '01', phone: '88px', tablet: '128px', desktop: 'up to 240px, weight 200' },
+  { role: 'Chapter title', cls: 'ts-opener', sample: 'Storefronts & Creative Work', phone: '12.5vw', tablet: '68px', desktop: '72 to 116px' },
+  { role: 'Flagship title', cls: 'ts-flag', sample: 'Storefront Collection', phone: '15vw', tablet: '84px', desktop: '88 to 128px' },
+  { role: 'Major card title', cls: 'ts-major', sample: 'VidCon Anaheim 2026', phone: '11vw', tablet: '56px', desktop: '52 to 76px' },
+  { role: 'Standard card title', cls: 'ts-std', sample: 'Neighbourhood & Lifestyle Guides', phone: '10vw', tablet: '44px', desktop: '40 to 52px' },
+  { role: 'Brief title', cls: 'ts-brief', sample: 'Ambassador Relationships', phone: '28px', tablet: '32px', desktop: '36px' },
+  { role: 'Lede (serif)', cls: 'lede', sample: 'I work where a brand meets the people it’s for.', phone: '22px', tablet: '26px', desktop: '30px' },
+  { role: 'Reading text (serif)', cls: 'read', sample: 'Every storefront starts from scratch: the client’s audience, their goals, their brand, and the details that make someone stay.', phone: '17px, 64ch max', tablet: '18px', desktop: '19px' },
+  { role: 'Metadata', cls: 'meta', sample: 'Creator. Lifestyle. Built from scratch.', phone: '15px', tablet: '14px', desktop: '14px' },
+];
+---
+<Base title="Foundation review" description="Stage 1 design foundation review.">
+  <header class="fd-head frame">
+    <h1 class="fd-title">Foundation</h1>
+    <div class="fd-intro">
+      <p class="lede">Stage 1 for review: type, colour, chapter identities and one representative composition.</p>
+      <p class="meta">Resize the window or open this on your phone: the phone layouts are composed separately, not shrunk. Hatched frames are placeholders.</p>
+      <nav class="fd-toc" aria-label="Sections"><a class="text-link" href="#type">Type</a><a class="text-link" href="#colour">Colour</a><a class="text-link" href="#chapters">Chapters</a><a class="text-link" href="#composition">Composition</a></nav>
+    </div>
+  </header>
+
+  <section id="type" class="fd-sec frame" aria-labelledby="type-t">
+    <h2 id="type-t" class="fd-h">Type</h2>
+    <p class="meta fd-note">Archivo for display and interface, Newsreader for reading. Words are heavy and condensed, numbers are thin. Each device class has its own scale.</p>
+    <ul role="list" class="ts">
+      {typeSpecs.map((t) => (
+        <li class="ts__row">
+          <div class="ts__spec"><strong>{t.role}</strong><span>Phone {t.phone}</span><span>Tablet {t.tablet}</span><span>Desktop {t.desktop}</span></div>
+          <div class:list={['ts__sample', t.cls]}>
+            {t.cls === 'ts-hero'
+              ? <BreakTitle as="p" text="Rahul Shraiger" breaks={{ desktop: 'Rahul Shraiger', mobile: 'Rahul|Shraiger' }} />
+              : t.sample}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="colour" class="fd-sec frame" aria-labelledby="colour-t">
+    <h2 id="colour-t" class="fd-h">Colour</h2>
+    <p class="meta fd-note">A fixed foundation for navigation, type and interface. Each project keeps its own hue, normalised into the same three bands (deep, accent, paper), so nothing clashes and contrast is guaranteed. Production builds refuse any failing pair.</p>
+    <h3 class="fd-sub">Foundation</h3>
+    <ul role="list" class="sw-row">
+      {[['Wall', '#ecede9'], ['Ink', '#1c1f26'], ['Graphite', '#5a5f69'], ['Cobalt', '#2b44d6'], ['Paper', '#f6f6f3'], ['Screens', '#1a1c22']].map(([n, h]) => (
+        <li><span class="chip" style={`background: ${h}`}></span><span>{n}</span><code>{h}</code></li>
+      ))}
+    </ul>
+    <h3 class="fd-sub">Project palettes</h3>
+    <ul role="list" class="pal">
+      {projects.map((p) => {
+        const pal = palettes[p.id];
+        return (
+          <li class="pal__row">
+            <span class="pal__name">{p.data.title}<span class="meta"> {pal.source === 'extracted' ? 'extracted from screenshot' : pal.source === 'hue' ? 'provisional hue' : pal.source}</span></span>
+            <span class="pal__chips">
+              <span class="pal__chip" style={`background: ${pal.deep}`}><b style="color: #f4f4f1">Aa</b></span>
+              <span class="pal__chip" style={`background: ${pal.accent}`}></span>
+              <span class="pal__chip" style={`background: ${pal.paper}`}><b style={`color: ${pal.accent}`}>Aa</b></span>
+            </span>
+            <span class="pal__checks">{pal.checks.every((c) => c.pass) ? 'All contrast checks pass' : pal.checks.filter((c) => !c.pass).map((c) => c.label).join(', ')}</span>
+          </li>
+        );
+      })}
+    </ul>
+    <h3 class="fd-sub">Stress test: extreme colours through the same bands</h3>
+    <p class="meta fd-note">Test colours, not projects. A neon or muddy screenshot still produces a restrained, readable palette.</p>
+    <ul role="list" class="pal">
+      {testColours.map((t) => (
+        <li class="pal__row">
+          <span class="pal__name"><span class="pal__raw" style={`background: ${t.hex}`}></span> Raw <code>{t.hex}</code></span>
+          <span class="pal__chips">
+            <span class="pal__chip" style={`background: ${t.deep}`}><b style="color: #f4f4f1">Aa</b></span>
+            <span class="pal__chip" style={`background: ${t.accent}`}></span>
+            <span class="pal__chip" style={`background: ${t.paper}`}><b style={`color: ${t.accent}`}>Aa</b></span>
+          </span>
+          <span class="pal__checks">{t.ok ? 'All contrast checks pass' : 'Fails a check'}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="chapters" aria-labelledby="ch-t" class="fd-chapters">
+    <h2 id="ch-t" class="fd-h frame">Chapter openers</h2>
+    <p class="meta fd-note frame">One system, four materials: screens, interface, data and archive.</p>
+    {chapters.map((c) => <ChapterOpener chapter={c} tints={byChapter(c.n).map((p) => palettes[p.id].accent)} years={c.n === 4 ? '2023 to 2025' : undefined} />)}
+  </section>
+
+  <section id="composition" aria-labelledby="comp-t">
+    <div class="frame fd-sec fd-sec--tight">
+      <h2 id="comp-t" class="fd-h">Representative composition</h2>
+      <p class="meta fd-note">Chapter 01 as it will open the Work page: the flagship at full bleed, then VidCon and Guides as an asymmetric pair. Hover a device to scroll through the real storefront.</p>
+    </div>
+    <ChapterOpener chapter={chapters[0]} tints={byChapter(1).map((p) => palettes[p.id].accent)} />
+    <FlagshipCard project={flagship} palette={palettes[flagship.id]} />
+    <div class="wgrid frame">
+      <WorkCard project={vidcon} palette={palettes[vidcon.id]} class="wgrid__major" />
+      <WorkCard project={guides} palette={palettes[guides.id]} class="wgrid__standard" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .fd-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); row-gap: 1.5rem; padding-block: clamp(3rem, 9vh, 6rem) 3rem; align-items: end; }
+  .fd-title { grid-column: 1 / span 7; font-weight: 760; font-stretch: 66%; font-size: clamp(4.5rem, 1rem + 12vw, 13rem); line-height: 0.8; letter-spacing: -0.02em; }
+  .fd-intro { grid-column: 8 / span 5; display: grid; gap: 1rem; }
+  .fd-toc { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+  .fd-sec { padding-top: var(--section); }
+  .fd-sec--tight { padding-bottom: 2rem; }
+  .fd-h { font-weight: 760; font-stretch: 66%; font-size: clamp(2.75rem, 1rem + 5vw, 6rem); line-height: 0.86; }
+  .fd-sub { font-size: var(--fs-small); font-weight: 650; margin: 2.5rem 0 1rem; }
+  .fd-note { max-width: 60ch; margin-top: 1rem; }
+  .fd-chapters { padding-top: var(--section); }
+  .fd-chapters > .fd-note { margin-bottom: 2.5rem; }
+
+  .ts { margin: 2.5rem 0 0; display: grid; }
+  .ts__row { display: grid; grid-template-columns: 14rem 1fr; gap: 1rem var(--col-gap); padding-block: 1.75rem; border-top: 1px solid var(--line); align-items: baseline; }
+  .ts__spec { display: grid; gap: 0.15rem; font-size: var(--fs-caption); color: var(--graphite); }
+  .ts__spec strong { color: var(--ink); font-size: var(--fs-small); }
+  .ts__sample { min-width: 0; overflow-wrap: anywhere; }
+  .ts-hero { font-weight: 760; font-stretch: var(--wdth-hero); font-size: var(--fs-hero); line-height: 0.84; letter-spacing: -0.025em; }
+  .ts-num { font-weight: 200; font-stretch: 62%; font-size: var(--fs-numeral); line-height: 0.78; }
+  .ts-opener { font-weight: 760; font-stretch: 66%; font-size: var(--fs-opener); line-height: var(--lh-display); }
+  .ts-flag { font-weight: 760; font-stretch: 66%; font-size: var(--fs-card-flagship); line-height: var(--lh-display); }
+  .ts-major { font-weight: 760; font-stretch: 66%; font-size: var(--fs-card-major); line-height: var(--lh-display); }
+  .ts-std { font-weight: 760; font-stretch: 66%; font-size: var(--fs-card-standard); line-height: var(--lh-display); }
+  .ts-brief { font-weight: 760; font-stretch: 66%; font-size: var(--fs-card-brief); line-height: 1; }
+
+  .sw-row { display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; margin: 0; }
+  .sw-row li { display: grid; grid-template-columns: 2.5rem auto; column-gap: 0.75rem; align-items: center; font-size: var(--fs-small); }
+  .sw-row code, .pal code { grid-column: 2; font-size: var(--fs-caption); color: var(--graphite); font-family: ui-monospace, Menlo, monospace; }
+  .chip { grid-row: span 2; width: 2.5rem; height: 2.5rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(28 31 38 / 0.14); }
+  .pal { margin: 0; display: grid; }
+  .pal__row { display: grid; grid-template-columns: minmax(0, 2.2fr) auto minmax(0, 1.6fr); gap: 0.75rem 1.5rem; align-items: center; padding-block: 0.8rem; border-top: 1px solid var(--line); font-size: var(--fs-small); }
+  .pal__name { font-weight: 600; display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+  .pal__name .meta { font-weight: 400; }
+  .pal__raw { width: 1.5rem; height: 1.5rem; border-radius: 50%; }
+  .pal__chips { display: flex; }
+  .pal__chip { width: 4rem; height: 2.75rem; display: grid; place-items: center; font-family: var(--serif); font-size: 1.125rem; }
+  .pal__chip b { font-weight: 500; }
+  .pal__checks { color: var(--graphite); font-size: var(--fs-caption); }
+
+  .wgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); row-gap: var(--space-card); padding-top: var(--space-card); align-items: start; }
+  .wgrid :global(.wgrid__major) { grid-column: 1 / span 7; }
+  .wgrid :global(.wgrid__standard) { grid-column: 9 / span 4; margin-top: 9rem; }
+
+  @media (max-width: 63.99rem) {
+    .fd-head { grid-template-columns: 1fr; } .fd-title, .fd-intro { grid-column: 1; }
+    .wgrid :global(.wgrid__major) { grid-column: 1 / span 12; }
+    .wgrid :global(.wgrid__standard) { grid-column: 4 / span 9; margin-top: 0; }
+  }
+  @media (max-width: 39.99rem) {
+    .ts__row { grid-template-columns: 1fr; }
+    .pal__row { grid-template-columns: 1fr auto; }
+    .pal__checks { grid-column: 1 / -1; }
+    .wgrid { grid-template-columns: 1fr; }
+    .wgrid :global(.wgrid__major), .wgrid :global(.wgrid__standard) { grid-column: 1; }
+  }
+</style>
+
+<script>
+  document.documentElement.classList.add('js');
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.06 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>

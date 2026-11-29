@@ -2,17 +2,19 @@
 import Media from '../Media.astro';
 import { categories } from '../../config/site';
 import { getFeatured, displayable } from '../../lib/projects';
+import { projectPalette } from '../../lib/project-palette';
 
 const featured = await getFeatured();
+const tints = Object.fromEntries(await Promise.all(featured.map(async (p) => [p.id, (await projectPalette(p)).deep])));
 const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
 ---
 {featured.length > 0 && (
-  <section class="chapters on-tint" aria-label="Featured work" data-chapters style={`--active-tint: ${featured[0].data.tint}`}>
+  <section class="chapters on-tint" aria-label="Featured work" data-chapters style={`--active-tint: ${tints[featured[0].id]}`}>
     {featured.map((p, i) => {
       const d = p.data;
       const role = d.roles[d.roles.length - 1];
       return (
-        <article class:list={['chapter', i % 2 === 1 && 'chapter--mirror']} data-tint={d.tint} style={`--tint: ${d.tint}`} aria-labelledby={`chapter-${p.id}`}>
+        <article class:list={['chapter', i % 2 === 1 && 'chapter--mirror']} data-tint={tints[p.id]} style={`--tint: ${tints[p.id]}`} aria-labelledby={`chapter-${p.id}`}>
           <div class="chapter__inner frame">
             <div class="chapter__text">
               <p class="meta">{d.categories.map(catLabel).join(', ')}. {d.year}.</p>

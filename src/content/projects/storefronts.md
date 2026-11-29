@@ -1,45 +1,32 @@
 ---
-title: Creator and realtor storefronts
-summary: Storefronts for creators, influencers, podcasters and real estate professionals, translating each brand into a page people can browse, trust and buy from.
+title: Storefront Collection
+titleBreaks: { desktop: 'Storefront|Collection', mobile: 'Storefront|Collection' }
+summary: 431+ storefronts built from scratch for influencers, creators, actors, celebrities, podcasters, authors, real estate professionals, gamers and businesses.
+chapter: 1
+weight: flagship
+template: showcase
 status: draft
-visibility: pending
-featured: 2
-order: 2
-year: 2025 to 2026
-organisation: Pop.Store
+visibility: cleared
+featured: 1
+order: 1
+year: 2025 to present
+organisation: Pop.Store | CommentSold
 roles:
-  - title: Content Admin (contract)
-    period: Jul 2025 to Feb 2026
-  - title: Customer Marketing Specialist
-    period: Feb 2026 to Oct 2026
-  - title: Customer Marketing & Ambassador Lead
-    period: Oct 2026 to present
+  - { title: Content Admin (contract), period: Jul 2025 to Feb 2026 }
+  - { title: Customer Marketing Specialist, period: Feb 2026 to Oct 2026 }
+  - { title: Customer Marketing & Ambassador Lead, period: Oct 2026 to present }
 categories: [storefronts]
 disciplines: [creator-commerce, platform-experience]
-tint: '#173A3B'
-cover:
-  label: Storefront selection, wide capture
-  status: placeholder
-  shape: wide
-secondary:
-  label: Storefront capture on mobile
-  status: placeholder
-  shape: phone
+extractFrom: lab/creator-01-desktop-links.png
 myContribution:
-  - Built and optimised creator and realtor storefronts, translating brand identity, content style and monetisation goals into structured pages.
-  - Worked across lifestyle, luxury, editorial and high-conversion styles.
-  - Built and QA'd profiles against brand guidelines, layout structure and conversion-focused design principles.
+  - Built 431+ storefronts from scratch in the Pop.Store editor, across a wide range of industries and creator categories.
+  - Handled later revisions, updates and refreshes for existing storefronts.
+companyProvides:
+  - The Pop.Store platform and editor the storefronts are built in.
 blocks:
   - type: storefronts
-    heading: A curated selection
-  - type: prose
-    heading: What a storefront has to do
-    paragraphs:
-      - A storefront is often the first thing someone sees after tapping a link in a bio. It has to say who this person is, what they offer and why it’s worth staying, all on one screen.
+    heading: The collection
 todo:
-  - The short prose sections are draft copy. Edit them in your own words before approval.
-  - Verify the storefront count against your work records before any number appears.
-  - Separate storefronts you built or optimised yourself from the team’s wider output.
-  - Choose 3 or 4 storefronts for deep dives and confirm each client can be named.
-  - Fill in src/content/storefronts.yaml with 10 to 15 cleared storefronts. The page layout won't need to change.
+  - Replace the darlaclaire screenshots with original browser captures (desktop Links, desktop Feed, mobile Links). The entry is not launch-cleared until then.
+  - Choose the featured storefronts and add their desktop and mobile captures to src/content/storefronts.yaml.
 ---

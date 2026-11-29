@@ -1,0 +1,92 @@
+---
+// The Storefront Collection on the Work grid: full-bleed, its own colour, devices visible.
+import DeviceDesktop from '../lab/DeviceDesktop.astro';
+import DevicePhone from '../lab/DevicePhone.astro';
+import DevicePlaceholder from './DevicePlaceholder.astro';
+import StorefrontCard from '../StorefrontCard.astro';
+import BreakTitle from '../BreakTitle.astro';
+import type { CollectionEntry } from 'astro:content';
+import type { ResolvedPalette } from '../../lib/palette';
+import { getStorefronts } from '../../lib/library';
+import { site } from '../../config/site';
+
+interface Props { project: CollectionEntry<'projects'>; palette: ResolvedPalette }
+const { project, palette } = Astro.props;
+const d = project.data;
+const storefronts = await getStorefronts();
+const showcase = storefronts.find((s) => s.data.showcase && s.data.status !== 'placeholder' && s.data.views.length);
+const desktop = showcase?.data.views.find((v) => v.device === 'desktop' && v.view === 'links') ?? showcase?.data.views.find((v) => v.device === 'desktop');
+const mobile = showcase?.data.views.find((v) => v.device === 'mobile');
+const strip = storefronts.filter((s) => s.data.featured).slice(0, 8);
+const href = `/work/${project.id}/`;
+---
+<article class="fl on-tint reveal" style={`--deep: ${palette.deep}; --accent: ${palette.accent}; --paper: ${palette.paper}`} aria-labelledby="fl-title" data-reveal-root>
+  <div class="fl__inner frame">
+    <div class="fl__text">
+      <p class="fl__mega" aria-hidden="true">{site.storefrontTotal.label}</p>
+      <a href={href} class="fl__titlelink"><BreakTitle as="h3" id="fl-title" class="fl__title" text={d.title} breaks={d.titleBreaks} /></a>
+      <p class="fl__summary">{d.summary}</p>
+      <dl class="fl__meta">
+        <div><dt>Built</dt><dd>From scratch</dd></div>
+        <div><dt>For</dt><dd>Creators to businesses</dd></div>
+        <div><dt>Since</dt><dd>2025</dd></div>
+      </dl>
+      <a class="fl__cta" href={href}>Explore the collection<span class="sr-only">: {d.title}</span></a>
+    </div>
+    <div class="fl__devices">
+      <div class="fl__desktop">{desktop ? <DeviceDesktop image={desktop.image} alt={desktop.alt} sizes="(min-width: 64rem) 52vw, 92vw" /> : <DevicePlaceholder device="desktop" label="Featured storefront on desktop" />}</div>
+      <div class="fl__phone">{mobile ? <DevicePhone image={mobile.image} alt={mobile.alt} sizes="(min-width: 64rem) 15vw, 64vw" /> : <DevicePlaceholder device="phone" label="Featured storefront on mobile" />}</div>
+    </div>
+  </div>
+  {strip.length > 0 && (
+    <div class="fl__strip">
+      <p class="fl__striplabel frame">Featured storefronts</p>
+      <ul role="list" class="fl__rail" tabindex="0" aria-label="Featured storefronts. Scroll sideways to see more.">
+        {strip.map((s) => <li><StorefrontCard entry={s} sizes="(min-width: 64rem) 11vw, 42vw" /></li>)}
+      </ul>
+    </div>
+  )}
+</article>
+
+<style>
+  .fl { background: var(--deep); color: var(--on-tint); padding-block: clamp(4rem, 9vw, 7.5rem) clamp(3rem, 6vw, 5rem); overflow: clip; }
+  .fl__inner { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: center; }
+  .fl__text { grid-column: 1 / span 5; display: grid; gap: 1.25rem; justify-items: start; position: relative; z-index: 2; }
+  .fl__mega { font-weight: 200; font-stretch: 62%; font-size: var(--fs-mega); line-height: 0.76; letter-spacing: -0.035em; color: var(--paper); margin-bottom: 0.4rem; }
+  .fl__titlelink { text-decoration: none; }
+  .fl__titlelink:hover :global(.fl__title) { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.08em; }
+  :global(.fl__title) { font-weight: 760; font-stretch: 66%; font-size: var(--fs-card-flagship); line-height: var(--lh-display); letter-spacing: -0.016em; }
+  .fl__summary { font-family: var(--serif); font-size: var(--fs-read); line-height: 1.5; max-width: 36ch; color: rgb(244 244 241 / 0.86); }
+  .fl__meta { display: grid; grid-template-columns: repeat(3, auto); gap: 0.5rem 2rem; margin: 0.25rem 0 0; }
+  .fl__meta dt { font-size: var(--fs-caption); color: var(--on-tint-soft); }
+  .fl__meta dd { margin: 0.1rem 0 0; font-weight: 600; font-size: var(--fs-small); }
+  .fl__cta { margin-top: 0.5rem; font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--paper); padding-bottom: 0.15rem; }
+  .fl__cta:hover { border-bottom-width: 3px; }
+  .fl__devices { grid-column: 6 / -1; position: relative; margin-bottom: 7%; }
+  .fl__phone { position: absolute; width: 27%; left: -11%; bottom: -12%; z-index: 2; }
+  .fl__strip { margin-top: clamp(3.5rem, 7vw, 6rem); }
+  .fl__striplabel { font-size: var(--fs-caption); color: var(--on-tint-soft); margin-bottom: 1rem; }
+  .fl__rail { display: flex; gap: clamp(1rem, 2vw, 1.75rem); margin: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    padding: 0.5rem var(--gutter) 1rem; scroll-padding-inline: var(--gutter); }
+  .fl__rail::-webkit-scrollbar { display: none; }
+  .fl__rail > li { flex: none; width: clamp(9rem, 11vw, 11.5rem); scroll-snap-align: start; }
+  .fl__rail > li:nth-child(even) { margin-top: 1.75rem; }
+  .fl__rail :global(.sf__ph) { background: rgb(244 244 241 / 0.06); border-color: rgb(244 244 241 / 0.2); }
+  .fl__rail :global(.sf__phscreen) { background-color: rgb(244 244 241 / 0.08); color: var(--on-tint-soft); background-image: repeating-linear-gradient(135deg, transparent 0 11px, rgb(244 244 241 / 0.06) 11px 12px); }
+  .fl__rail :global(.ph__tag) { color: var(--on-tint); }
+
+  @media (max-width: 63.99rem) {
+    .fl__inner { grid-template-columns: 1fr; row-gap: 3rem; }
+    .fl__text, .fl__devices { grid-column: 1; }
+    .fl__devices { margin-left: 10%; }
+  }
+  /* Phones: phone-led. The phone is large enough to read; the desktop sits behind it. */
+  @media (max-width: 39.99rem) {
+    .fl__meta { grid-template-columns: repeat(3, auto); column-gap: 1.25rem; }
+    .fl__devices { margin: 0 calc(-1 * var(--gutter)); padding-top: 18%; }
+    .fl__desktop { width: 88%; margin-left: auto; }
+    .fl__desktop :global(.dev--desktop) { border-radius: 10px 0 0 10px; }
+    .fl__phone { position: relative; width: 64%; left: auto; bottom: auto; margin: -62% 0 0 var(--gutter); }
+    .fl__rail > li { width: 42vw; }
+  }
+</style>

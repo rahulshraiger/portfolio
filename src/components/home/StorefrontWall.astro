@@ -4,9 +4,9 @@ import { site } from '../../config/site';
 import { getStorefronts } from '../../lib/library';
 
 // Up to 15 storefronts marked homepage: true in src/content/storefronts.yaml.
-const items = (await getStorefronts()).filter((s) => s.data.homepage).slice(0, 15);
+const items = (await getStorefronts()).filter((s) => s.data.featured).slice(0, 15);
 const heading = site.storefrontTotal.verified
-  ? `${site.storefrontTotal.label} storefronts built and optimised`
+  ? `${site.storefrontTotal.label} storefronts, built from scratch`
   : 'Storefronts I’ve built and optimised';
 ---
 {items.length > 0 && (

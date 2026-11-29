@@ -142,3 +142,12 @@ a:hover { text-decoration-color: var(--cobalt); }
     @keyframes drift { from { translate: 0 6%; } to { translate: 0 -6%; } }
   }
 }
+
+/* Hand-set title breaks: desktop and phone versions, one accessible name. */
+.bt__m { display: none; }
+@media (max-width: 39.99rem) { .bt__d { display: none; } .bt__m { display: inline; } }
+
+/* Shared reveal (pages opt in by adding the reveal script). */
+.js .reveal { opacity: 0; translate: 0 28px; transition: opacity 900ms var(--ease-out), translate 900ms var(--ease-out); }
+.js .reveal.is-in { opacity: 1; translate: 0 0; }
+@media (prefers-reduced-motion: reduce) { .js .reveal { opacity: 1; translate: none; transition: none; } }

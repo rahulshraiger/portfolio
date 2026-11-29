@@ -1,32 +1,67 @@
-// Project colour: optional extraction from a screenshot, manual overrides, contrast checks.
+// Project colour system.
+// 1. Optionally extract colours from a real screenshot (sharp, at build time).
+// 2. Normalise the hue into fixed house bands (OKLCH), so every project feels like
+//    itself but the whole site stays one family.
+// 3. Manual overrides win. 4. Every pairing is contrast-checked.
 import sharp from 'sharp';
 import { join } from 'node:path';
 
 type RGB = [number, number, number];
-const hex = (c: RGB) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
-const toRgb = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
+export const hexOf = (c: RGB) => '#' + c.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('');
+const rgbOf = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
 
-function hsl([r, g, b]: RGB) {
-  r /= 255; g /= 255; b /= 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
-  const d = max - min;
-  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-  return { s, l };
+// sRGB <-> OKLCH
+const toLin = (c: number) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+const fromLinSafe = (c: number) => 255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+export function toOklch(h: string) {
+  const [r, g, b] = rgbOf(h).map(toLin);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return { L, C: Math.hypot(A, B), H: ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360 };
 }
-const mix = (a: RGB, b: RGB, t: number): RGB => a.map((v, i) => v + (b[i] - v) * t) as RGB;
+function oklchToRgb(L: number, C: number, H: number): RGB | null {
+  const a = C * Math.cos((H * Math.PI) / 180), b = C * Math.sin((H * Math.PI) / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const lin = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+  if (lin.some((v) => v < -0.0005 || v > 1.0005)) return null;
+  return lin.map((v) => fromLinSafe(Math.min(1, Math.max(0, v)))) as RGB;
+}
+/** Build a colour at a given lightness and hue, reducing chroma until it fits in sRGB. */
+export function oklch(L: number, C: number, H: number) {
+  for (let c = C; c >= 0; c -= 0.002) { const rgb = oklchToRgb(L, c, H); if (rgb) return hexOf(rgb); }
+  return hexOf(oklchToRgb(L, 0, H)!);
+}
+
+// House bands: the same lightness and restraint for every project.
+export const BANDS = {
+  deep: { L: 0.27, Cmin: 0.012, Cmax: 0.055 },
+  accent: { L: 0.5, Cmin: 0.03, Cmax: 0.13 },
+  paper: { L: 0.94, Cmin: 0.004, Cmax: 0.022 },
+};
+export function bandsFor(hue: number, chroma = 0.1) {
+  const fit = (b: { L: number; Cmin: number; Cmax: number }, k: number) => oklch(b.L, Math.min(b.Cmax, Math.max(b.Cmin, chroma * k)), hue);
+  return { deep: fit(BANDS.deep, 0.45), accent: fit(BANDS.accent, 1), paper: fit(BANDS.paper, 0.18) };
+}
 
 function luminance(h: string) {
-  return toRgb(h)
-    .map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
-    .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+  return rgbOf(h).map(toLin).reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
 }
-/** WCAG contrast ratio between two hex colours. */
 export function contrast(a: string, b: string) {
   const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
   return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
 }
 
-/** Bucket the screenshot's pixels and pick a saturated accent, a light paper tone and a deep tint. */
+/** Raw colours from a screenshot: a saturated accent, a light tone and a derived deep. */
 export async function extractPalette(assetPath: string) {
   const { data } = await sharp(join(process.cwd(), 'src/assets', assetPath))
     .resize(80, 80, { fit: 'inside' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -35,43 +70,51 @@ export async function extractPalette(assetPath: string) {
     const c: RGB = [data[i], data[i + 1], data[i + 2]];
     const key = c.map((v) => v >> 5).join(',');
     const b = buckets.get(key) ?? { n: 0, sum: [0, 0, 0] };
-    b.n++; b.sum = b.sum.map((v, k) => v + c[k]) as RGB;
-    buckets.set(key, b);
+    b.n++; b.sum = b.sum.map((v, k) => v + c[k]) as RGB; buckets.set(key, b);
   }
-  const colours = [...buckets.values()].map((b) => ({ n: b.n, rgb: b.sum.map((v) => v / b.n) as RGB }))
-    .map((c) => ({ ...c, ...hsl(c.rgb) }));
-  const accent = colours.filter((c) => c.s > 0.3 && c.l > 0.22 && c.l < 0.62)
-    .sort((a, b) => b.n * b.s - a.n * a.s)[0]?.rgb ?? [120, 120, 120];
-  const paper = colours.filter((c) => c.l > 0.8).sort((a, b) => b.n - a.n)[0]?.rgb ?? [236, 237, 233];
-  const deep = mix(accent, [16, 14, 14], 0.62);
-  return { deep: hex(deep), accent: hex(accent), paper: hex(paper) };
+  const cols = [...buckets.values()].map((b) => { const hex = hexOf(b.sum.map((v) => v / b.n) as RGB); return { n: b.n, hex, ...toOklch(hex) }; });
+  const accent = cols.filter((c) => c.C > 0.06 && c.L > 0.35 && c.L < 0.75).sort((a, b) => b.n * b.C - a.n * a.C)[0] ?? cols.sort((a, b) => b.n - a.n)[0];
+  const paper = cols.filter((c) => c.L > 0.88).sort((a, b) => b.n - a.n)[0];
+  return { accent: accent.hex, paper: paper?.hex ?? '#ecede9', hue: accent.H, chroma: accent.C };
 }
 
 export interface ResolvedPalette {
   deep: string; accent: string; paper: string;
-  extracted: { deep: string; accent: string; paper: string } | null;
+  hue: number;
+  source: 'manual' | 'extracted' | 'hue' | 'default';
+  extracted: { accent: string; paper: string } | null;
   overridden: string[];
-  checks: { label: string; ratio: number; pass: boolean }[];
+  checks: { label: string; ratio: number; min: number; pass: boolean }[];
 }
+type Manual = Partial<{ deep: string; accent: string; paper: string; hue: number }>;
 
-/** Manual values win over extracted ones. Fallbacks keep the global identity. */
-export async function resolvePalette(
-  manual: Partial<{ deep: string; accent: string; paper: string }> | undefined,
-  extractFrom: string | undefined,
-): Promise<ResolvedPalette> {
-  const extracted = extractFrom ? await extractPalette(extractFrom) : null;
-  const fallback = { deep: '#1c1f26', accent: '#5a5f69', paper: '#ecede9' };
-  const pick = (k: 'deep' | 'accent' | 'paper') => manual?.[k] ?? extracted?.[k] ?? fallback[k];
-  const p = { deep: pick('deep'), accent: pick('accent'), paper: pick('paper') };
+/**
+ * Order of precedence: manual colours > manual hue > extracted hue > fallback hue.
+ * Extracted and hue-based colours are normalised into the house bands.
+ */
+export async function resolvePalette(manual: Manual | undefined, extractFrom?: string, fallbackHue = 260, fallbackChroma = 0.02): Promise<ResolvedPalette> {
+  const ex = extractFrom ? await extractPalette(extractFrom) : null;
+  const hue = manual?.hue ?? ex?.hue ?? fallbackHue;
+  const chroma = manual?.hue !== undefined ? 0.1 : ex?.chroma ?? fallbackChroma;
+  const base = bandsFor(hue, chroma);
+  const p = { deep: manual?.deep ?? base.deep, accent: manual?.accent ?? base.accent, paper: manual?.paper ?? base.paper };
   const checks = [
-    { label: 'Light text on deep background', ratio: contrast('#f4f4f1', p.deep), min: 7 },
-    { label: 'Ink text on paper background', ratio: contrast('#1c1f26', p.paper), min: 7 },
-    { label: 'Accent on paper (large text and lines)', ratio: contrast(p.accent, p.paper), min: 3 },
-  ].map((c) => ({ label: c.label, ratio: c.ratio, pass: c.ratio >= c.min }));
+    { label: 'Light text on deep', ratio: contrast('#f4f4f1', p.deep), min: 7 },
+    { label: 'Ink text on paper', ratio: contrast('#1c1f26', p.paper), min: 7 },
+    { label: 'Accent on paper (large text, lines)', ratio: contrast(p.accent, p.paper), min: 3 },
+    { label: 'Accent on deep (large text, lines)', ratio: contrast(p.accent, p.deep), min: 1.4 },
+  ].map((c) => ({ ...c, pass: c.ratio >= c.min }));
   return {
-    ...p,
-    extracted,
+    ...p, hue,
+    source: manual?.deep || manual?.accent || manual?.paper ? 'manual' : manual?.hue !== undefined ? 'hue' : ex ? 'extracted' : 'default',
+    extracted: ex ? { accent: ex.accent, paper: ex.paper } : null,
     overridden: (['deep', 'accent', 'paper'] as const).filter((k) => manual?.[k]),
     checks,
   };
+}
+
+/** Production builds refuse palettes that fail contrast. */
+export function assertContrast(name: string, p: ResolvedPalette, preview: boolean) {
+  const failed = p.checks.filter((c) => !c.pass && c.min >= 3);
+  if (!preview && failed.length) throw new Error(`Release blocked: "${name}" colours fail contrast (${failed.map((f) => f.label).join(', ')}).`);
 }

@@ -1,0 +1,15 @@
+# Brands, platforms and people for the homepage reel.
+# group: employer, platform, event, collaboration or client. The relation caption is always visible.
+# Add logo: ../assets/brands/<file>.svg once you supply official files. Names are typeset until then.
+
+- { id: pop-store, name: Pop.Store, group: employer, relation: Employer, approved: true, order: 1 }
+- { id: commentsold, name: CommentSold, group: employer, relation: Employer, approved: true, order: 2 }
+- { id: colive, name: Colive, group: employer, relation: Employer, approved: true, order: 3 }
+- { id: viral-fission, name: Viral Fission, group: employer, relation: Employer, approved: true, order: 4 }
+- { id: the-fern, name: The Fern, group: employer, relation: Customer experience and operations, approved: true, order: 5 }
+- { id: radisson-blu, name: Radisson Blu, group: employer, relation: Industrial training, approved: true, order: 6 }
+- { id: propex, name: PropEx.ai, group: platform, relation: Marketing, while at Colive, approved: true, order: 7 }
+- { id: vidcon, name: VidCon Anaheim 2026, group: event, relation: Official Pop.Store event profile, approved: true, order: 8 }
+- { id: reliance-digital, name: Reliance Digital, group: collaboration, relation: Paid social, via Viral Fission, approved: true, order: 9 }
+- { id: ajio, name: AJIO, group: collaboration, relation: Paid social, via Viral Fission, approved: true, order: 10 }
+- { id: mahindra, name: Mahindra Group, group: collaboration, relation: Paid social, via Viral Fission, approved: true, order: 11 }

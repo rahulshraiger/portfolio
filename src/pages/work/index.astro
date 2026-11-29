@@ -3,8 +3,10 @@ import Base from '../../layouts/Base.astro';
 import Media from '../../components/Media.astro';
 import { categories, disciplines } from '../../config/site';
 import { getProjects, displayable } from '../../lib/projects';
+import { projectPalette } from '../../lib/project-palette';
 
 const projects = await getProjects();
+const tints = Object.fromEntries(await Promise.all(projects.map(async (p) => [p.id, (await projectPalette(p)).deep])));
 const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
 const counts = categories
   .map((c) => ({ ...c, count: projects.filter((p) => p.data.categories.includes(c.id)).length }))
@@ -38,10 +40,10 @@ const counts = categories
           const d = p.data;
           const previews = [d.cover, d.secondary].filter(displayable);
           return (
-            <li class="work-item" data-categories={d.categories.join(' ')} data-disciplines={d.disciplines.join(' ')} style={`--tint: ${d.tint}`}>
+            <li class="work-item" data-categories={d.categories.join(' ')} data-disciplines={d.disciplines.join(' ')} style={`--tint: ${tints[p.id]}`}>
               <a class="work-item__link" href={`/work/${p.id}/`}>
                 <span class="work-item__title">{d.title}</span>
-                <span class="work-item__meta">{d.categories.map(catLabel).join(', ')}<span class="work-item__year">{d.year}{d.format === 'method' ? '. Written case study' : ''}</span></span>
+                <span class="work-item__meta">{d.categories.map(catLabel).join(', ')}<span class="work-item__year">{d.year}{d.template === 'brief' ? '. Brief' : ''}</span></span>
                 {previews.length > 0 && (
                   <span class="work-item__preview">
                     {previews.map((a, i) => <Media asset={a} sizes="(min-width: 64rem) 40vw, 90vw" transitionName={i === 0 ? `cover-${p.id}` : undefined} />)}

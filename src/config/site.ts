@@ -9,20 +9,22 @@ export const site = {
   nameLine: 'Rahul Kumar, professionally known as Rahul Shraiger.',
   handle: 'rahulshraiger',
   title: 'Customer Marketing & Ambassador Lead',
-  company: 'Pop.Store',
-  companyNote: 'a CommentSold company',
-  location: 'India / Remote',
+  // Employer shown as one clean line everywhere.
+  company: 'Pop.Store | CommentSold',
+  location: 'India',
+  locationLong: 'India, working remotely',
   positioning:
     'I work where a brand meets the people it’s for: storefronts, onboarding, campaigns and the platform experience in between.',
   email: 'rahulshraiger@gmail.com',
   links: {
     linkedin: 'https://www.linkedin.com/in/rahulshraiger/',
     youtube: 'https://www.youtube.com/@rahulshraiger',
+    behance: 'https://www.behance.net/rahulshraiger',
   },
   description:
-    'Rahul Shraiger is Customer Marketing & Ambassador Lead at Pop.Store, a CommentSold company, working across customer marketing, creator commerce and platform experience.',
+    'Rahul Shraiger is Customer Marketing & Ambassador Lead at Pop.Store | CommentSold, working across storefronts, customer experience, creator growth and AI product adoption.',
   // Shown on the storefront gallery only once verified against your work records.
-  storefrontTotal: { label: '400+', verified: false },
+  storefrontTotal: { label: '431+', verified: true }, // built from scratch
 } as const;
 
 export const disciplines = [
@@ -38,6 +40,8 @@ export const categories = [
   { id: 'guides', label: 'Guides' },
   { id: 'campaigns', label: 'Campaigns' },
   { id: 'product', label: 'Product' },
+  { id: 'customer-experience', label: 'Customer experience' },
+  { id: 'growth', label: 'Growth' },
 ] as const;
 
 export const nav = [

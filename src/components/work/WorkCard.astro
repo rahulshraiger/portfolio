@@ -1,0 +1,79 @@
+---
+// Editorial project card for major, standard and brief projects. The visual inside
+// the panel follows the project template; the colour comes from the project palette.
+import Media from '../Media.astro';
+import DevicePlaceholder from './DevicePlaceholder.astro';
+import BreakTitle from '../BreakTitle.astro';
+import type { CollectionEntry } from 'astro:content';
+import type { ResolvedPalette } from '../../lib/palette';
+import { categories } from '../../config/site';
+import { displayable } from '../../lib/projects';
+
+interface Props { project: CollectionEntry<'projects'>; palette: ResolvedPalette; class?: string }
+const { project, palette, class: cls } = Astro.props;
+const d = project.data;
+const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
+const isSpread = d.cover?.shape === 'spread';
+const spreads = d.blocks.find((b) => b.type === 'spreads');
+const spreadItems = spreads && spreads.type === 'spreads' ? spreads.items.slice(0, 3) : d.cover ? [d.cover] : [];
+---
+<article class:list={['wc', `wc--${d.weight}`, `wc--${d.template}`, 'reveal', cls]} style={`--deep: ${palette.deep}; --accent: ${palette.accent}; --paper: ${palette.paper}`} data-reveal-root>
+  <a class="wc__link" href={`/work/${project.id}/`}>
+    {d.weight !== 'brief' && (
+      <div class="wc__panel">
+        {isSpread ? (
+          <div class="wc__spreads">
+            {spreadItems.map((a, i) => <div class="wc__spread" style={`--i: ${i}`}><Media asset={a} sizes="(min-width: 64rem) 30vw, 80vw" /></div>)}
+          </div>
+        ) : (
+          <div class="wc__devices">
+            <div class="wc__desktop">{displayable(d.cover) && d.cover.status !== 'placeholder' ? <Media asset={d.cover} /> : <DevicePlaceholder device="desktop" label={d.cover?.label ?? `${d.title} on desktop`} />}</div>
+            <div class="wc__phone">{displayable(d.secondary) && d.secondary.status !== 'placeholder' ? <Media asset={d.secondary} /> : <DevicePlaceholder device="phone" label={d.secondary?.label ?? `${d.title} on mobile`} />}</div>
+          </div>
+        )}
+      </div>
+    )}
+    <div class="wc__text">
+      <p class="wc__meta">{d.categories.slice(0, 2).map(catLabel).join(', ')}. {d.year}.</p>
+      <BreakTitle as="h3" class="wc__title" text={d.title} breaks={d.titleBreaks} />
+      {d.subtitle && <p class="wc__sub">{d.subtitle}</p>}
+      {d.weight !== 'standard' && <p class="wc__summary">{d.summary}</p>}
+    </div>
+  </a>
+</article>
+
+<style>
+  .wc__link { display: grid; gap: 1.5rem; text-decoration: none; color: inherit; }
+  .wc__panel { background: var(--deep); position: relative; overflow: hidden; display: grid; place-items: center; padding: 7% 12% 13% 8%; }
+  .wc--major .wc__panel { aspect-ratio: 16 / 11; }
+  .wc--standard .wc__panel { aspect-ratio: 4 / 5; padding: 12% 10%; background: var(--paper); }
+  .wc__devices { position: relative; width: 100%; }
+  .wc__phone { position: absolute; width: 22%; right: -8%; bottom: -10%; }
+  .wc__panel :global(.dph__screen) { background-color: rgb(244 244 241 / 0.1); color: rgb(244 244 241 / 0.75); background-image: repeating-linear-gradient(135deg, transparent 0 11px, rgb(244 244 241 / 0.07) 11px 12px); }
+  .wc__panel :global(.ph__tag) { color: var(--on-tint); }
+  .wc__panel :global(.dev--desktop) { background: rgb(244 244 241 / 0.08); }
+  .wc__panel :global(.dev__chrome) { background: rgb(244 244 241 / 0.12); border-color: transparent; }
+  .wc__spreads { position: relative; width: 100%; aspect-ratio: 17 / 15; }
+  .wc__spread { position: absolute; width: 92%; left: calc(var(--i) * 4%); top: calc(var(--i) * 15%); box-shadow: 0 18px 40px -18px rgb(10 10 12 / 0.4); }
+  .wc--standard .wc__panel :global(.ph) { --ph-bg: #fbfaf7; }
+  .wc__panel > *, .wc__spread { transition: transform 900ms var(--ease-out); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .wc__link:hover .wc__devices { transform: translateY(-1.5%) scale(1.012); }
+    .wc__link:hover .wc__spread { transform: translateY(calc(var(--i) * -4%)); }
+  }
+  .wc__text { display: grid; gap: 0.6rem; }
+  .wc__meta { font-size: var(--fs-caption); color: var(--graphite); }
+  :global(.wc__title) { font-weight: 760; font-stretch: 66%; line-height: var(--lh-display); letter-spacing: -0.014em; }
+  .wc--major :global(.wc__title) { font-size: var(--fs-card-major); }
+  .wc--standard :global(.wc__title) { font-size: var(--fs-card-standard); }
+  .wc--brief :global(.wc__title) { font-size: var(--fs-card-brief); }
+  .wc__link:hover :global(.wc__title) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.1em; }
+  .wc__sub { font-weight: 600; font-stretch: 88%; }
+  .wc__summary { font-family: var(--serif); font-size: var(--fs-read); line-height: 1.5; max-width: 40ch; }
+  .wc--brief .wc__link { border-top: 2px solid var(--accent); padding-top: 1.25rem; }
+  @media (max-width: 39.99rem) {
+    .wc__panel { margin-inline: calc(-1 * var(--gutter)); }
+    .wc--standard .wc__panel { aspect-ratio: 5 / 5; }
+    .wc__phone { width: 34%; }
+  }
+</style>
